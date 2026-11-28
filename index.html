@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Lewis Dot Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
+<style>
+/* Lewis Dot Lab: module rail on top; drawing workspace on a light canvas with black dots; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
+:root{
+  color-scheme:dark;
+  --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
+  --accent:#a5b4fc; --accent-ink:#11143a; --glow:rgba(165,180,252,.22);
+  --pro:#ff5a5f; --neu:#4f8dff; --ele:#c9d1dd;
+  --cat:#ffb547; --cat-soft:rgba(255,181,71,.16); --an:#c4a3ff; --an-soft:rgba(196,163,255,.16);
+  --ok:#5fdc8f; --ok-soft:#12321f; --no:#ff7b7b; --no-soft:#3b1b20; --warn-soft:#3a2e12;
+  --bg-glow:#1d2a55; --stage-hi:#1a2446; --bulb:#ffe066;
+  --particle-edge:#0b1020; --shadow:rgba(0,0,0,.4);
+  --display:"Red Hat Display",ui-sans-serif,system-ui,sans-serif;
+  --body:"Red Hat Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+    --accent:#4338ca; --accent-ink:#ffffff; --glow:rgba(67,56,202,.15);
+    --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+    --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+    --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+    --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+    --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+  --accent:#4338ca; --accent-ink:#ffffff; --glow:rgba(67,56,202,.15);
+  --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+  --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+  --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+  --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+  --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--bg-glow) 0%,transparent 60%),var(--bg);background-color:var(--bg);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:900;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:900}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;line-height:1.2}
+.btn:hover{box-shadow:0 0 0 4px var(--glow)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.btn.sm{padding:5px 10px;font-size:.86rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:14px}
+select,input[type=text],input:not([type]){background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=text],input:not([type]){font-family:var(--mono);font-size:1rem;width:100%}
+input.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+input.no{border-color:var(--no);background:var(--no-soft)}
+input:disabled{opacity:1}
+input[type=range]{accent-color:var(--accent);width:100%}
+textarea{width:100%;min-height:150px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.84rem;color:var(--ink)}
+.top{padding-block:24px 4px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.top .sub{color:var(--muted);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goals{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 16px}
+.goals summary{cursor:pointer;font-weight:700}
+.goals .g{display:grid;gap:10px;margin-top:10px;max-width:80ch}
+.goals ol{margin:4px 0 0;padding-left:22px}
+.rail{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.rail button{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:118px}
+.rail .n{font-family:var(--mono);font-size:.7rem;color:var(--muted)} .rail .t{font-weight:700;font-size:.92rem}
+.rail button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.rail button.done .n{color:var(--ok)}
+.progress{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.progress .bar{flex:1 1 220px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.progress .lbl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+main section{display:grid;gap:18px;margin-top:22px}
+.shead{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.shead .t{display:grid;gap:6px;max-width:74ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.card.alt{background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.grid2,.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--accent);background:var(--bg2);padding:10px 14px;border-radius:0 8px 8px 0}
+.note.mis{border-left-color:var(--no)} .note.ok{border-left-color:var(--ok)}
+.brief{border:1px solid var(--accent);background:linear-gradient(135deg,var(--glow),transparent 70%);border-radius:var(--r);padding:14px 18px;display:grid;gap:6px}
+.keyidea{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;font-size:.94rem}
+.fb{min-height:1.4em;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.hint{background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent} .badge.no{background:var(--no-soft);color:var(--no);border-color:transparent}
+.starter{font-size:.88rem;color:var(--muted);font-style:italic}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+thead th{background:var(--panel2)}
+td input{max-width:120px;margin:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.dot.p{background:var(--pro)} .dot.n{background:var(--neu)} .dot.e{background:var(--ele)}
+.caption{font-size:.83rem;color:var(--muted)}
+.stage{background:radial-gradient(circle at 50% 46%,var(--stage-hi),var(--bg2) 72%);border:1px solid var(--line);border-radius:var(--r);padding:6px;min-width:0}
+svg text{font-family:var(--mono),monospace}
+.fields .fld{align-content:end}
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ro{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.ro span{font-size:.76rem;color:var(--muted)} .ro b{font-family:var(--mono);font-size:1.15rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fld{display:grid;gap:4px;font-size:.84rem;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+fieldset.mc{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:grid;gap:6px;margin:0;min-width:0}
+fieldset.mc legend{font-weight:700;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--panel2)}
+.opt input{margin-top:5px;accent-color:var(--accent);flex:none}
+.big{font-family:var(--mono);font-size:1.6rem;font-weight:700}
+.eq{font-family:var(--mono);font-size:1.02rem}
+.term{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline dotted;cursor:help;font:inherit}
+.tip{position:absolute;z-index:30;max-width:280px;background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.88rem;box-shadow:0 10px 30px var(--shadow)}
+.mini{display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:320px}
+.fq{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.fq.ok{border-color:var(--ok)} .fq.no{border-color:var(--no)}
+.fq .qh{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.fq .qn{font-family:var(--mono);color:var(--accent);font-weight:700}
+.fq .exp{background:var(--no-soft);border-radius:8px;padding:8px 12px;font-size:.92rem}
+.scoreline{font-family:var(--display);font-size:2.2rem;font-weight:900}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-family:var(--mono);font-weight:700}
+.qchips button.ok{color:var(--ok);border-color:var(--ok)} .qchips button.no{color:var(--no);border-color:var(--no)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(38px,1fr));gap:5px;max-width:540px}
+.ptable .gh{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;align-self:end}
+.elb{border:1px solid var(--line);border-top-width:5px;background:var(--panel2);border-radius:8px;padding:3px 2px;display:grid;justify-items:center;cursor:pointer;min-height:50px;line-height:1.1}
+.elb .z{font-family:var(--mono);font-size:.62rem;color:var(--muted)} .elb .s{font-family:var(--display);font-weight:900;font-size:1.05rem}
+.elb.metal{border-top-color:var(--cat)} .elb.nonmetal{border-top-color:var(--an)} .elb.noble{border-top-color:var(--muted)} .elb.metalloid{border-top-color:var(--ok)}
+.elb[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.elb.seen .z::after{content:" •";color:var(--accent)}
+.gap{visibility:hidden}
+.keyrow{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.keyrow i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:5px;vertical-align:2px}
+svg.atom{width:100%;max-width:330px;height:auto;display:block;margin:auto}
+svg.lewis{width:150px;height:auto;display:block}
+svg.big{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+svg.big .mv{cursor:grab}
+svg.big .mv:focus{outline:none} svg.big .mv:focus circle,svg.big .tgt:focus .ring{stroke:var(--accent);stroke-width:4}
+svg.big .tgt{cursor:pointer} svg.big .tgt:focus{outline:none}
+.sel circle{stroke:var(--accent)!important;stroke-width:4!important}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.ion{display:inline-grid;place-items:center;min-width:58px;height:58px;padding:0 6px;border-radius:30px;font-family:var(--mono);font-weight:700;font-size:1.02rem;border:3px solid;background:var(--panel2);color:var(--ink);cursor:grab;line-height:1}
+.ion small{display:block;font-size:.62rem;font-weight:500;color:var(--muted);margin-top:2px}
+.ion.cat{border-color:var(--cat);background:var(--cat-soft)} .ion.an{border-color:var(--an);background:var(--an-soft)}
+.ion[aria-pressed="true"]{box-shadow:0 0 0 4px var(--glow)}
+.ion.sm{min-width:44px;height:44px;font-size:.86rem;cursor:default}
+.zone{border:2px dashed var(--line);border-radius:12px;min-height:120px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;align-items:center}
+.zone.over{border-color:var(--accent);background:var(--glow)}
+.zone .ph{color:var(--muted);font-size:.9rem}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.counter{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.counter .cb{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:900;font-size:1.1rem;cursor:pointer}
+.counter .cb:disabled{opacity:.4;cursor:not-allowed}
+.counter b{font-family:var(--mono);font-size:1.4rem;min-width:1.4em;text-align:center}
+.netbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.net{font-family:var(--display);font-size:2.3rem;font-weight:900;line-height:1}
+.net.zero{color:var(--ok)} .net.off{color:var(--no)}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;font-size:.84rem}
+.steps4 span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--muted)}
+.steps4 span.ok{border-color:var(--ok);color:var(--ok)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 9px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:.84rem}
+.tchips button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.tchips button.ok{color:var(--ok);border-color:var(--ok)}
+.condgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.condgrid{grid-template-columns:minmax(0,1fr)}}
+.cond{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
+.cond.ok{border-color:var(--ok)} .cond.no{border-color:var(--no)}
+.cond svg{width:100%;height:auto;display:block}
+@keyframes drift{0%{transform:translate(0,0)}33%{transform:translate(7px,-5px)}66%{transform:translate(-6px,4px)}100%{transform:translate(4px,6px)}}
+.mob{animation:drift 2.2s ease-in-out infinite alternate;transform-box:fill-box}
+.shiftg{transition:transform .9s ease}
+.glosspanel{margin-top:14px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+.glossterms{display:flex;flex-wrap:wrap;gap:6px}
+.glossterms button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:.86rem}
+.glossterms button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.glossdef{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border-radius:10px;padding:10px 14px}
+.m2t th,.m2t td{padding:4px 5px;font-size:.88rem}
+.m2t td input{max-width:58px;padding:5px 6px}
+.m2t select{padding:5px 4px}
+.fq>.btn,.fq>div>.btn{justify-self:start}
+.formula{font-family:var(--mono);font-size:1.5rem;font-weight:700}
+body.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mbank{display:flex;flex-wrap:wrap;gap:8px}
+.mbank button{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);cursor:grab;font-family:var(--display);font-weight:900;font-size:1.2rem;line-height:1}
+.mbank button small{font-family:var(--mono);font-size:.6rem;font-weight:500;color:var(--muted)}
+.mbank button:hover{border-color:var(--accent)}
+svg.big .atm{cursor:grab} svg.big .bh{cursor:pointer}
+svg.big .atm:focus,svg.big .bh:focus{outline:none} svg.big .atm:focus .fr,svg.big .bh:focus .fr{stroke:var(--accent);stroke-width:3}
+.alist{display:grid;gap:4px;font-size:.88rem}
+.alist div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:var(--bg2)}
+.alist .ok{color:var(--ok)} .alist .under{color:var(--cat)} .alist .over{color:var(--no)}
+.sortrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:8px;background:var(--bg2)}
+.sortrow.ok{outline:2px solid var(--ok)} .sortrow.no{outline:2px solid var(--no)}
+.mpbar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font-size:.88rem}
+.mpbar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.mpbar .tr i{display:block;height:100%;border-radius:7px}
+.optsvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.optsvg label{border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px;justify-items:center;cursor:pointer;background:var(--panel2)}
+.optsvg label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.optsvg svg{width:100%;max-width:170px;height:auto}
+.ws{display:grid;gap:10px}
+.canvas{border:1px solid var(--line);border-radius:12px;padding:6px;background:#fbfaf6}
+svg.big .sd{cursor:pointer} svg.big .sd:focus{outline:none} svg.big .sd:focus .fr{stroke:#4338ca}
+svg.big .atm:focus .fr{stroke:#4338ca}
+.cb{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:900;font-size:1rem;cursor:pointer;color:var(--ink)}
+.cb:disabled{opacity:.35;cursor:not-allowed}
+.sidegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px}
+.sidectl{display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:8px;padding:4px 8px}
+.sidectl span{min-width:3.6em;font-size:.84rem} .sidectl b{font-family:var(--mono);min-width:2.2em;text-align:center}
+.selbox{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px}
+.refbox{margin-top:8px;display:grid;gap:4px}
+.wrapbtns{gap:6px}
+.steps4 span[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:700}
+@media print{.tools,.rail,.progress,.goals,.wrapbtns,.mbank,.selbox,.qchips,header .sub{display:none!important}body{background:#fff;color:#000}}
+</style>
+
+
+<header class="top"><div class="wrap">
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Lewis Dot Lab</h1>
+    <p class="sub">Draw, share, and transfer electrons.</p></div>
+  <div class="tools">
+    <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + extension)</option></select>
+    <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
+    <button class="btn ghost sm" id="readBtn">Read aloud</button>
+    <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+    <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <details class="goals"><summary>Learning goals</summary><div class="g">
+    <p><b>Essential question:</b> How can Lewis electron-dot diagrams represent the transfer and sharing of valence electrons during chemical bonding?</p>
+    <p><b>Today I will</b> draw Lewis electron-dot diagrams to represent ionic and covalent bonding. <b>So I can</b> show how atoms transfer or share valence electrons to form ions and chemical bonds.</p>
+    <div><b>I am successful when I can:</b><ol><li>Determine the number of valence electrons in a main-group atom.</li><li>Draw Lewis electron-dot diagrams for individual atoms.</li><li>Correctly position valence electrons around an element symbol.</li><li>Show electron transfer between atoms in an introductory ionic bonding model.</li><li>Draw Lewis diagrams of monatomic cations and anions with the correct charges.</li><li>Determine the lowest whole-number ratio of ions in ionic compounds.</li><li>Draw covalent Lewis structures showing shared electron pairs.</li><li>Distinguish bonding pairs from lone pairs.</li><li>Represent single, double, and triple covalent bonds.</li><li>Draw accurate Lewis structures for simple molecules independently.</li><li>Explain the differences between ionic and covalent Lewis diagrams.</li></ol></div>
+    <p class="small muted">NYSSLS HS-PS1-1, HS-PS1-2 · Practices: developing and using models, constructing explanations.</p></div></details>
+  <div class="glosspanel" id="gloss" hidden></div>
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <div class="progress" id="progress"></div>
+  <div id="views"></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>x.toFixed(1),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function sshuf(n,seed){let s=[...String(seed)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)>>>0;const j=(s>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const SUPD={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'},SUBD='₀₁₂₃₄₅₆₇₈₉';
+const sup=q=>q===0?'':(Math.abs(q)===1?'':SUPD[Math.abs(q)])+(q>0?'⁺':'⁻');
+const toSub=s=>String(s).replace(/\d/g,d=>SUBD[d]);
+const fromSub=s=>String(s).replace(/[₀-₉]/g,c=>String(SUBD.indexOf(c))).replace(/\s+/g,'');
+const chg=q=>(q>0?'+':'−')+Math.abs(q);
+
+
+/* ---------- state ---------- */
+const KEY='lewis-dot-lab-v1';
+const DEF=()=>({v:1,view:'m1',mode:45,level:2,still:false,ws:{},sel:{m1:0,m2:0,m3:0,m4:0,m5:0,m6:0,mx:0},m1el:'O',m2note:'',m2shown:false,m5:{type:{},refl:'',reflShown:false},m6:{sub:false,res:null,first:null,pts:null},name:''});
+function load(){const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)for(const k in d){if(s[k]!==undefined)d[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?Object.assign(d[k],s[k]):s[k]}}catch(e){}return d}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const still=()=>S.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const short=()=>S.mode===30;
+/* ---------- element data (Z 1–20) ---------- */
+const E=[[1,'H','Hydrogen',1,1,'nonmetal',null],[2,'He','Helium',4,18,'noble',0],[3,'Li','Lithium',7,1,'metal',1],[4,'Be','Beryllium',9,2,'metal',2],[5,'B','Boron',11,13,'metalloid',null],[6,'C','Carbon',12,14,'nonmetal',null],[7,'N','Nitrogen',14,15,'nonmetal',-3],[8,'O','Oxygen',16,16,'nonmetal',-2],[9,'F','Fluorine',19,17,'nonmetal',-1],[10,'Ne','Neon',20,18,'noble',0],
+ [11,'Na','Sodium',23,1,'metal',1],[12,'Mg','Magnesium',24,2,'metal',2],[13,'Al','Aluminum',27,13,'metal',3],[14,'Si','Silicon',28,14,'metalloid',null],[15,'P','Phosphorus',31,15,'nonmetal',-3],[16,'S','Sulfur',32,16,'nonmetal',-2],[17,'Cl','Chlorine',35,17,'nonmetal',-1],[18,'Ar','Argon',40,18,'noble',0],[19,'K','Potassium',39,1,'metal',1],[20,'Ca','Calcium',40,2,'metal',2]]
+ .map(([Z,sym,name,A,g,cat,ion])=>({Z,sym,name,A,g,cat,ion}));
+const EL=Object.fromEntries(E.map(e=>[e.sym,e]));
+function shells(n){const out=[];let r=n;for(const cap of [2,8,8,2]){if(r<=0)break;const k=Math.min(cap,r);out.push(k);r-=k}return out}
+const cfg=n=>shells(n).join('-')||'0';
+const val=Z=>{const s=shells(Z);return s[s.length-1]};
+function behavior(e){const v=val(e.Z);if(e.cat==='noble')return 'already has a stable, full outer shell; rarely forms ions';
+ if(e.ion==null)return 'usually shares electrons instead of forming simple ions';
+ return e.ion>0?`usually loses ${v} electron${v>1?'s':''} → ${e.sym}${sup(e.ion)}`:`usually gains ${8-v} electron${8-v>1?'s':''} → ${e.sym}${sup(e.ion)}`}
+
+
+/* ---------- chemistry data ---------- */
+const V=el=>val(EL[el].Z);
+const NAME=el=>EL[el].name;
+const isMetal=el=>EL[el].cat==='metal';
+const NBD={H:1,C:4,N:3,O:2,F:1,P:3,S:2,Cl:1};
+const TGT=el=>el==='H'?2:8;
+const ionQ=el=>isMetal(el)?V(el):-(8-V(el));
+const COV={H2:{H:2},Cl2:{Cl:2},H2O:{H:2,O:1},O2:{O:2},N2:{N:2},CO2:{C:1,O:2},CH4:{C:1,H:4},NH3:{N:1,H:3},HCl:{H:1,Cl:1},HF:{H:1,F:1},CCl4:{C:1,Cl:4}};
+const ORDERF=['C','N','P','H','O','S','F','Cl'];
+const fmlC=c=>ORDERF.filter(e=>c[e]).map(e=>e+(c[e]>1?c[e]:'')).join('');
+const ratio=(m,x)=>{const a=ionQ(m),b=-ionQ(x),l=a*b/gcd(a,b);return [l/a,l/b]};
+const ionicF=(m,x)=>{const [a,b]=ratio(m,x);return m+(a>1?a:'')+x+(b>1?b:'')};
+const chgTxt=q=>q===0?'0':(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'−');
+
+/* ---------- drawing model ----------
+ D = {atoms:[{el,c,r,d:[top,right,bottom,left],br,q}], bonds:{'i-j':order}}            */
+const SIDES=['top','right','bottom','left'],DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+const bk=(i,j)=>i<j?i+'-'+j:j+'-'+i,bpair=k=>k.split('-').map(Number);
+const adjA=(D,i,j)=>{const a=D.atoms[i],b=D.atoms[j];return a&&b&&Math.abs(a.c-b.c)+Math.abs(a.r-b.r)===1};
+function bsum(D,i){let s=0;for(const k in D.bonds){const [a,b]=bpair(k);if(a===i||b===i)s+=D.bonds[k]}return s}
+function bondSides(D,i){const u=new Set(),a=D.atoms[i];for(const k in D.bonds){if(!D.bonds[k])continue;const [p,q]=bpair(k);if(p!==i&&q!==i)continue;const b=D.atoms[p===i?q:p];DIRS.forEach(([dx,dy],s)=>{if(b.c-a.c===dx&&b.r-a.r===dy)u.add(s)})}return u}
+const ndots=a=>a.d.reduce((x,y)=>x+y,0);
+const newAtom=(el,c,r)=>({el,c,r,d:[0,0,0,0],br:false,q:0});
+function convDots(n){const d=[0,0,0,0];for(let i=0;i<n;i++)d[i%4]++;return d}
+const conventional=d=>{const n=d.reduce((a,b)=>a+b,0);return n<=4?d.every(x=>x<=1):d.every(x=>x>=1)};
+function connected(D){if(!D.atoms.length)return false;const seen=new Set([0]),st=[0];while(st.length){const i=st.pop();for(const k in D.bonds){if(!D.bonds[k])continue;const [a,b]=bpair(k),o=a===i?b:b===i?a:-1;if(o>=0&&!seen.has(o)){seen.add(o);st.push(o)}}}return seen.size===D.atoms.length}
+function cleanBonds(D){for(const k in D.bonds){const [a,b]=bpair(k);if(!D.bonds[k]||!adjA(D,a,b))delete D.bonds[k]}D.atoms.forEach((a,i)=>bondSides(D,i).forEach(s=>a.d[s]=0))}
+function layoutIonic(D){const ms=D.atoms.filter(a=>isMetal(a.el)),xs=D.atoms.filter(a=>!isMetal(a.el));[...ms,...xs].forEach((a,i)=>{a.c=i*2;a.r=0});D.atoms=[...ms,...xs]}
+const counts=D=>{const c={};D.atoms.forEach(a=>c[a.el]=(c[a.el]||0)+1);return c};
+
+/* ---------- renderer (light canvas, literal colors so downloads look the same) ---------- */
+const CV={bg:'#fbfaf6',ink:'#141a2e',dot:'#141a2e',guide:'#c9c4b5',ok:'#12733f',warn:'#a35a00',bad:'#bd2537',acc:'#1f5fb4'};
+function geom(D,cell,pad){const mc=Math.max(0,...D.atoms.map(a=>a.c)),mr=Math.max(0,...D.atoms.map(a=>a.r));return {W:(mc+1)*cell+2*pad,H:(mr+1)*cell+2*pad}}
+function renderD(D,o){const cell=o.cell,ox=o.ox,oy=o.oy,fs=cell*.3,er=Math.max(3,cell*.034),R=fs*.78,P=i=>[ox+D.atoms[i].c*cell+cell/2,oy+D.atoms[i].r*cell+cell/2];let s='';
+ if(o.grid)for(let c=0;c<o.cols;c++)for(let r=0;r<o.rows;r++)s+=`<circle cx="${ox+c*cell+cell/2}" cy="${oy+r*cell+cell/2}" r="2.2" fill="${CV.guide}"/>`;
+ for(const k in D.bonds){const n=D.bonds[k];if(!n)continue;const [i,j]=bpair(k),[x1,y1]=P(i),[x2,y2]=P(j),d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d,px=-uy,py=ux;
+  for(let t=0;t<n;t++){const off=(t-(n-1)/2)*(o.bstyle==='dots'?cell*.13:cell*.075);
+   if(o.bstyle==='dots'){const mx=(x1+x2)/2+px*off,my=(y1+y2)/2+py*off;s+=`<circle cx="${f1(mx-ux*er*1.7)}" cy="${f1(my-uy*er*1.7)}" r="${f1(er)}" fill="${CV.dot}"/><circle cx="${f1(mx+ux*er*1.7)}" cy="${f1(my+uy*er*1.7)}" r="${f1(er)}" fill="${CV.dot}"/>`}
+   else s+=`<line x1="${f1(x1+ux*fs*.75+px*off)}" y1="${f1(y1+uy*fs*.75+py*off)}" x2="${f1(x2-ux*fs*.75+px*off)}" y2="${f1(y2-uy*fs*.75+py*off)}" stroke="${CV.ink}" stroke-width="${f1(Math.max(2,cell*.028))}" stroke-linecap="round"/>`}}
+ D.atoms.forEach((a,i)=>{const [x,y]=P(i);
+  if(o.status){const st=o.status(i);if(st){const col=st==='ok'?CV.ok:st==='warn'?CV.warn:CV.bad;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(cell*.4)}" fill="none" stroke="${col}" stroke-width="2.2" ${st==='ok'?'':'stroke-dasharray="6 4"'}/>`}}
+  a.d.forEach((n,sd)=>{const [dx,dy]=DIRS[sd],cx=x+dx*R,cy=y+dy*R-(dy===0?fs*.03:0)+(dy<0?-fs*.04:0);for(let e=0;e<n;e++){const sep=n===2?(e?1:-1)*er*1.7:0;const held=o.hold&&o.hold.a===i&&o.hold.s===sd&&e===n-1;s+=`<circle cx="${f1(cx+(dy!==0?sep:0))}" cy="${f1(cy+(dx!==0?sep:0))}" r="${f1(er)}" fill="${CV.dot}" ${held?`stroke="${CV.acc}" stroke-width="3"`:''}/>`}});
+  s+=`<text x="${f1(x)}" y="${f1(y+fs*.36)}" text-anchor="middle" font-size="${f1(fs)}" font-weight="700" fill="${CV.ink}" font-family="Red Hat Mono, monospace">${a.el}</text>`;
+  if(a.br){const bx=cell*.4,by=cell*.38,t=cell*.07;s+=`<path d="M${f1(x-bx+t)},${f1(y-by)} h${f1(-t)} v${f1(2*by)} h${f1(t)} M${f1(x+bx-t)},${f1(y-by)} h${f1(t)} v${f1(2*by)} h${f1(-t)}" fill="none" stroke="${CV.ink}" stroke-width="${f1(Math.max(2,cell*.022))}"/>`}
+  if(a.q)s+=`<text x="${f1(x+cell*(a.br?.44:.36))}" y="${f1(y-cell*.28)}" font-size="${f1(cell*.17)}" font-weight="700" fill="${CV.ink}" font-family="Red Hat Mono, monospace">${chgTxt(a.q)}</text>`});
+ return s}
+function svgOf(D,cell,o={}){const pad=o.pad!=null?o.pad:cell*.15,g=geom(D,cell,pad);return `<svg viewBox="0 0 ${f1(g.W)} ${f1(g.H)}" width="${f1(g.W)}" height="${f1(g.H)}" style="max-width:100%;height:auto;background:${CV.bg};border-radius:8px" role="img" aria-label="${esc(o.label||'Lewis diagram')}">${renderD(D,Object.assign({cell,ox:pad,oy:pad,bstyle:'lines'},o))}</svg>`}
+
+/* ---------- tasks + reference diagrams ---------- */
+function TK(t){if(t.t==='atom')return {title:`Draw the Lewis symbol for ${NAME(t.el).toLowerCase()} (${t.el})`,short:t.el};if(t.t==='ion')return {title:`Draw the Lewis diagram for the ${t.q>0?'cation':'anion'} ${t.el}${sup(t.q)}`,short:t.el+sup(t.q)};
+ if(t.t==='ionic')return {title:`Draw the ionic Lewis diagram for ${toSub(ionicF(t.m,t.x))}`,short:toSub(ionicF(t.m,t.x))};return {title:`Draw the Lewis structure of ${toSub(fmlC(COV[t.k]))}`,short:toSub(fmlC(COV[t.k]))}}
+const COVREF={H2:[[['H',0,0],['H',1,0]],{'0-1':1}],Cl2:[[['Cl',0,0],['Cl',1,0]],{'0-1':1}],O2:[[['O',0,0],['O',1,0]],{'0-1':2}],N2:[[['N',0,0],['N',1,0]],{'0-1':3}],H2O:[[['H',0,0],['O',1,0],['H',2,0]],{'0-1':1,'1-2':1}],CO2:[[['O',0,0],['C',1,0],['O',2,0]],{'0-1':2,'1-2':2}],HCl:[[['H',0,0],['Cl',1,0]],{'0-1':1}],HF:[[['H',0,0],['F',1,0]],{'0-1':1}],
+ NH3:[[['H',0,0],['N',1,0],['H',2,0],['H',1,1]],{'0-1':1,'1-2':1,'1-3':1}],CH4:[[['H',1,0],['H',0,1],['C',1,1],['H',2,1],['H',1,2]],{'0-2':1,'1-2':1,'2-3':1,'2-4':1}],CCl4:[[['Cl',1,0],['Cl',0,1],['C',1,1],['Cl',2,1],['Cl',1,2]],{'0-2':1,'1-2':1,'2-3':1,'2-4':1}]};
+function fillLone(D){D.atoms.forEach((a,i)=>{const used=bondSides(D,i),n=V(a.el)-bsum(D,i),free=[0,1,2,3].filter(s=>!used.has(s));a.d=[0,0,0,0];let left=n;for(let p=0;p<2&&left>0;p++)for(const s of free){if(left<=0)break;a.d[s]++;left--}});return D}
+function refD(t){if(t.t==='atom')return {atoms:[Object.assign(newAtom(t.el,0,0),{d:convDots(V(t.el))})],bonds:{}};
+ if(t.t==='ion')return {atoms:[Object.assign(newAtom(t.el,0,0),{d:t.q>0?[0,0,0,0]:[2,2,2,2],br:true,q:t.q})],bonds:{}};
+ if(t.t==='ionic'){const [a,b]=ratio(t.m,t.x),D={atoms:[],bonds:{}};for(let i=0;i<a;i++)D.atoms.push(Object.assign(newAtom(t.m,0,0),{br:true,q:ionQ(t.m)}));for(let i=0;i<b;i++)D.atoms.push(Object.assign(newAtom(t.x,0,0),{d:[2,2,2,2],br:true,q:ionQ(t.x)}));layoutIonic(D);return D}
+ const [at,b]=COVREF[t.k];return fillLone({atoms:at.map(([el,c,r])=>newAtom(el,c,r)),bonds:{...b}})}
+
+/* ---------- validators (return {ok, msg, pts, max, parts}) ---------- */
+function vAtom(D,t,final){const el=t.el,v=V(el),nm=NAME(el);const A=D.atoms;let pts=0;const parts=[];
+ const symOK=A.length===1&&A[0].el===el;if(symOK)pts+=2;parts.push(['Correct symbol',symOK?2:0,2]);
+ const n=symOK?ndots(A[0]):A.reduce((t,a)=>t+ndots(a),0),cntOK=symOK&&n===v;if(cntOK)pts+=4;parts.push(['Valence electron count',cntOK?4:0,4]);
+ const disOK=cntOK&&conventional(A[0].d);if(disOK)pts+=4;parts.push(['Dot distribution',disOK?4:0,4]);
+ let msg;if(!A.length)msg=`Add the ${el} symbol first.`;else if(!symOK)msg=A.length>1?`Draw just one ${el} symbol.`:`This task is ${nm.toLowerCase()} (${el}), not ${A[0].el}.`;
+ else if(A[0].br||A[0].q)msg='A neutral atom has no brackets or charge. Remove them.';
+ else if(n<v)msg=`${nm} has ${v} valence electron${v>1?'s':''}. Count the dots and add the missing electron${v-n>1?'s':''}.`;
+ else if(n>v)msg=`A${/^[AEIOU]/.test(nm)?'n':''} ${nm.toLowerCase()} atom has ${v} valence electron${v>1?'s':''}. Remove the extra dots.`;
+ else if(!disOK)msg=`Right number of dots! But use the convention: place one dot on each side before pairing any.`;
+ const ok=symOK&&cntOK&&disOK&&!A[0].br&&!A[0].q;if(ok){const pr=A[0].d.filter(x=>x===2).length,un=A[0].d.filter(x=>x===1).length;msg=`Correct! ${nm} has ${v} valence electron${v>1?'s':''}${pr||un?`: ${pr?pr+' pair'+(pr>1?'s':''):''}${pr&&un?' and ':''}${un?un+' unpaired electron'+(un>1?'s':''):''}`:''}.`}
+ return {ok,msg,pts:ok?10:Math.max(0,pts-((A[0]&&(A[0].br||A[0].q))?2:0)),max:10,parts}}
+function vIon(D,t){const el=t.el,q=t.q,A=D.atoms,want=q>0?0:8,nm=NAME(el);const parts=[];
+ const ionOK=A.length===1&&A[0].el===el;parts.push(['Correct ion',ionOK?3:0,3]);
+ const a=A[0]||{},cbOK=ionOK&&a.br&&a.q===q;parts.push(['Charge and brackets',cbOK?3:0,3]);
+ const dOK=ionOK&&ndots(a)===want;parts.push(['Electron dots',dOK?4:0,4]);
+ let msg;if(!ionOK)msg=A.length>1?`Draw just one ${el} ion.`:`Use the ${el} symbol.`;
+ else if(!dOK)msg=q>0?`${nm} lost ${q} electron${q>1?'s':''}: all of its valence electrons. The ${el}${sup(q)} ion should have no dots.`:`${nm} gained ${-q} electron${-q>1?'s':''} to complete its octet. The ${el}${sup(q)} ion should have 8 dots.`;
+ else if(!a.br)msg='Put brackets around the ion.';else if(a.q!==q)msg=`Write the charge ${chgTxt(q)} outside the brackets.`;
+ const ok=ionOK&&cbOK&&dOK;if(ok)msg=q>0?`Correct! [${el}]${sup(q)}: ${nm} lost ${q} electron${q>1?'s':''} and became a cation.`:`Correct! [${el}]${sup(q)} has a complete octet of 8 electrons and a ${chgTxt(q)} charge: an anion.`;
+ return {ok,msg,pts:parts.reduce((t,p)=>t+p[1],0),max:10,parts}}
+function vIonic(D,t){const m=t.m,x=t.x,A=D.atoms,c=counts(D),[ra,rb]=ratio(m,x),nmM=NAME(m),nmX=NAME(x);const parts=[];
+ const others=Object.keys(c).filter(e=>e!==m&&e!==x),na=c[m]||0,nb=c[x]||0;
+ const ratioOK=!others.length&&na*rb===nb*ra&&na>0&&gcd(na,nb)===1&&na===ra;parts.push(['Correct ions and ratio',ratioOK?3:0,3]);
+ const cb=A.length&&A.every(a=>a.br&&a.q===ionQ(a.el));parts.push(['Charges and brackets',cb&&ratioOK?3:cb?2:0,3]);
+ const dots=A.length&&A.every(a=>ndots(a)===(isMetal(a.el)?0:8));parts.push(['Electron-dot placement',dots?4:0,4]);
+ const tot=A.reduce((s,a)=>s+ndots(a),0),totV=A.reduce((s,a)=>s+V(a.el),0),net=A.reduce((s,a)=>s+a.q,0);
+ let msg;if(Object.keys(D.bonds).some(k=>D.bonds[k]))msg='Ionic diagrams have no bond lines or shared pairs between ions. Remove the bonds.';
+ else if(others.length||!na||!nb)msg=`This compound is made of ${nmM.toLowerCase()} and ${nmX.toLowerCase()} ions only.`;
+ else if(tot!==totV)msg=`Electrons are transferred, not created or destroyed. These atoms have ${totV} valence electrons in total, but your diagram shows ${tot}.`;
+ else if(!dots){const bad=A.find(a=>ndots(a)!==(isMetal(a.el)?0:8));msg=isMetal(bad.el)?`A ${NAME(bad.el).toLowerCase()} ion should have no dots left. Transfer all of its valence electrons. If the nonmetal atoms are already full, you need more of them.`:`Each ${NAME(bad.el).toLowerCase()} ion needs a complete octet (8 dots). If the metal has no electrons left to give, you need more metal atoms.`}
+ else if(!ratioOK)msg=gcd(na,nb)>1?'The charges balance, but use the lowest whole-number ratio of ions.':`Check the ion charges, complete octets, and total charge balance. The total charge must be zero.`;
+ else if(!cb)msg=`Check the ion charges and brackets: every ion needs brackets with its charge outside. (Total charge now: ${net>0?'+':''}${net}.)`;
+ const ok=ratioOK&&cb&&dots&&!Object.keys(D.bonds).some(k=>D.bonds[k]);if(ok)msg=`Correct! ${toSub(ionicF(m,x))}: ${ra} ${m}${sup(ionQ(m))} and ${rb} ${x}${sup(ionQ(x))}. Total charge = ${ra}(${chgTxt(ionQ(m))}) + ${rb}(${chgTxt(ionQ(x))}) = 0. The ions are held together by electrostatic attraction, not shared pairs.`;
+ return {ok,msg,pts:parts.reduce((s,p)=>s+p[1],0),max:10,parts}}
+function vCov(D,t){const want=COV[t.k],c=counts(D),A=D.atoms,els=new Set([...Object.keys(want),...Object.keys(c)]);const parts=[];
+ const atomsOK=[...els].every(e=>(want[e]||0)===(c[e]||0)),conn=connected(D);parts.push(['Atom arrangement',atomsOK&&conn?2:0,2]);
+ const bondOK=atomsOK&&conn&&A.every((a,i)=>bsum(D,i)===NBD[a.el]);parts.push(['Bonding pairs',bondOK?4:0,4]);
+ const loneOK=bondOK&&A.every((a,i)=>ndots(a)===V(a.el)-bsum(D,i)&&a.d.every(x=>x!==1));parts.push(['Lone pairs',loneOK?4:0,4]);
+ const used=A.reduce((s,a,i)=>s+ndots(a),0)+2*Object.values(D.bonds).reduce((s,b)=>s+b,0),totV=A.reduce((s,a)=>s+V(a.el),0);
+ let msg;if(!A.length)msg='Add atoms from the atom bank first.';
+ else if(!atomsOK)msg=`Check your atoms: ${toSub(fmlC(want))} contains ${Object.entries(want).map(([e,n])=>`${n} ${e}`).join(' and ')}.`;
+ else if(A.some(a=>a.br||a.q))msg='A molecule has no brackets or charges. Covalent structures show shared pairs instead.';
+ else if(!conn)msg='Connect all the atoms with shared pairs (bonds).';
+ else{const over=A.findIndex((a,i)=>bsum(D,i)>NBD[a.el]),under=A.findIndex((a,i)=>bsum(D,i)<NBD[a.el]&&ndots(a)+2*bsum(D,i)<TGT(a.el));
+  if(over>=0)msg=`The ${A[over].el} atom has too many shared pairs (${bsum(D,over)}). Check the number of shared pairs.`;
+  else if(used!==totV)msg=`Check the total valence electrons: this molecule has ${totV}, but your structure uses ${used} (each bond line = 2 electrons).`;
+  else if(under>=0||!bondOK)msg=`Check the number of shared pairs: the ${A[under>=0?under:A.findIndex((a,i)=>bsum(D,i)!==NBD[a.el])].el} atom does not have a complete ${A[under>=0?under:0].el==='H'?'duet':'octet'} yet.`;
+  else if(!loneOK)msg=A.some(a=>a.d.includes(1))?'Lone electrons should be drawn in pairs. Pair up the single dots.':'Check the lone pairs on each atom: shared pairs + lone pairs must give 8 electrons (2 for hydrogen).'}
+ const ok=atomsOK&&conn&&bondOK&&loneOK&&!A.some(a=>a.br||a.q);if(ok){const lp=A.reduce((s,a)=>s+a.d.reduce((x,y)=>x+y,0)/2,0),bc={1:0,2:0,3:0};Object.values(D.bonds).forEach(b=>bc[b]++);msg=`Correct! ${toSub(fmlC(want))}: ${[1,2,3].filter(o=>bc[o]).map(o=>`${bc[o]} ${['','single','double','triple'][o]} bond${bc[o]>1?'s':''}`).join(', ')}${lp?`, ${lp} lone pair${lp>1?'s':''}`:''}. ${totV} valence electrons used.`}
+ return {ok,msg,pts:parts.reduce((s,p)=>s+p[1],0),max:10,parts}}
+const VAL={atom:vAtom,ion:vIon,ionic:vIonic,cov:vCov};
+
+/* ---------- drawing workspace ---------- */
+const COV_BANK=['H','C','N','O','F','P','S','Cl'],GC=7,GR=5;
+function initD(t,o){if(o.pre)return JSON.parse(JSON.stringify(o.pre));
+ if(t.t==='atom'){const a=newAtom(t.el,0,0);if(o.partial)a.d=convDots(Math.max(0,Math.min(2,V(t.el)-1)));return {atoms:[a],bonds:{}}}
+ if(t.t==='ion')return {atoms:[newAtom(t.el,0,0)],bonds:{}};
+ if(t.t==='ionic'){const D={atoms:[newAtom(t.m,0,0),newAtom(t.x,0,0)],bonds:{}};layoutIonic(D);return D}
+ return {atoms:[],bonds:{}}}
+function wsGet(key,t,o){let w=S.ws[key];if(!w||w.tk!==JSON.stringify(t)){w=S.ws[key]={tk:JSON.stringify(t),D:initD(t,o),hist:[],fut:[],stage:1,neut:false,sel:null,tool:'add',bstyle:'lines',fb:'',ok:false,tried:false,ref:false,done:false,hold:null}}return w}
+const cellOf=t=>t.t==='atom'||t.t==='ion'?170:t.t==='ionic'?112:86;
+function covStatus(D,i){const a=D.atoms[i],e=ndots(a)+2*bsum(D,i),contrib=ndots(a)+bsum(D,i);if(e>TGT(a.el)||contrib>V(a.el)||bsum(D,i)>NBD[a.el])return 'bad';if(e===TGT(a.el)&&contrib===V(a.el)&&!a.d.includes(1))return 'ok';return 'warn'}
+function W(key,t,o={}){const w=wsGet(key,t,o),D=w.D,cell=cellOf(t),mode=t.t,assess=!!o.assess,staged=mode==='ionic'&&o.staged,stage=staged?w.stage:0;
+ const canDots=!(staged&&stage===3),moveOnly=staged&&stage===2,canIon=(mode==='ion'||mode==='ionic')&&(!staged||stage===3),canAtoms=mode==='cov'||(mode==='ionic'&&(!staged||stage===1));
+ let Wd,Ht,ox,oy,grid=false;if(mode==='cov'){Wd=GC*cell;Ht=GR*cell;ox=0;oy=0;grid=true}else{const pad=cell*.3,g=geom(D,cell,pad);Wd=Math.max(g.W,mode==='ionic'?cell*3.6:0);Ht=g.H;ox=(Wd-(g.W-2*pad))/2;oy=pad}
+ let s=`<rect x="0" y="0" width="${f1(Wd)}" height="${f1(Ht)}" fill="${CV.bg}"/>`+renderD(D,{cell,ox,oy,bstyle:w.bstyle,grid,cols:GC,rows:GR,hold:w.hold,status:mode==='cov'&&!assess&&S.level<4?i=>covStatus(D,i):null});
+ const P=i=>[ox+D.atoms[i].c*cell+cell/2,oy+D.atoms[i].r*cell+cell/2],fs=cell*.3,R=fs*.78;
+ if(mode==='cov')for(let i=0;i<D.atoms.length;i++)for(let j=i+1;j<D.atoms.length;j++){if(!adjA(D,i,j))continue;const k=bk(i,j),n=D.bonds[k]||0,[x1,y1]=P(i),[x2,y2]=P(j),mx=(x1+x2)/2,my=(y1+y2)/2,hor=y1===y2,bx=mx+(hor?0:cell*.27),by=my+(hor?cell*.27:0);
+  s+=`<g class="bh" tabindex="0" role="button" data-key="${key}|b${k}" data-b="${k}" aria-label="Bond between ${D.atoms[i].el} and ${D.atoms[j].el}: ${n} shared pair${n===1?'':'s'}. Enter or plus adds a pair; minus removes one."><rect x="${f1(mx-(hor?cell*.2:cell*.15))}" y="${f1(my-(hor?cell*.15:cell*.2))}" width="${f1(hor?cell*.4:cell*.3)}" height="${f1(hor?cell*.3:cell*.4)}" fill="transparent"/>`+
+   (n?`<circle class="fr" cx="${f1(bx)}" cy="${f1(by)}" r="${f1(cell*.1)}" fill="#fff" stroke="${CV.acc}" stroke-width="1.5"/><text x="${f1(bx)}" y="${f1(by+cell*.045)}" text-anchor="middle" font-size="${f1(cell*.12)}" font-weight="700" fill="${CV.acc}">${n}</text>`:`<circle class="fr" cx="${f1(mx)}" cy="${f1(my)}" r="${f1(cell*.1)}" fill="#fff" stroke="${CV.acc}" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${f1(mx)}" y="${f1(my+cell*.05)}" text-anchor="middle" font-size="${f1(cell*.14)}" font-weight="700" fill="${CV.acc}">—</text>`)+`</g>`}
+ D.atoms.forEach((a,i)=>{const [x,y]=P(i),used=bondSides(D,i);
+  a.d.forEach((n,sd)=>{if(used.has(sd))return;const [dx,dy]=DIRS[sd],cx=x+dx*R,cy=y+dy*R;s+=`<g class="sd" tabindex="0" role="button" data-key="${key}|s${i}-${sd}" data-a="${i}" data-s="${sd}" aria-label="${NAME(a.el)} ${SIDES[sd]} side: ${n} dot${n===1?'':'s'}. ${moveOnly||w.tool==='move'?'Enter picks up or places an electron.':'Enter adds a dot; minus removes one.'}"><circle class="fr" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(cell*.12)}" fill="transparent" stroke="transparent" stroke-width="2"/>${n===0&&canDots&&!moveOnly?`<text x="${f1(cx)}" y="${f1(cy+cell*.035)}" text-anchor="middle" font-size="${f1(cell*.1)}" fill="${CV.guide}">+</text>`:''}</g>`});
+  s+=`<g class="atm" tabindex="0" role="button" data-key="${key}|a${i}" data-a="${i}" aria-label="${NAME(a.el)} symbol${w.sel===i?', selected':''}: ${ndots(a)} dots${a.br?', in brackets':''}${a.q?', charge '+chgTxt(a.q):''}."><circle class="fr" cx="${f1(x)}" cy="${f1(y)}" r="${f1(cell*.17)}" fill="transparent" stroke="${w.sel===i?CV.acc:'transparent'}" stroke-width="3"/></g>`});
+ // controls
+ const sa=w.sel!=null?D.atoms[w.sel]:null,tot=D.atoms.reduce((x,a)=>x+ndots(a),0),totV=D.atoms.reduce((x,a)=>x+V(a.el),0),net=D.atoms.reduce((x,a)=>x+a.q,0);
+ let counter='';if(mode==='atom'){const a=D.atoms[0];counter=`Electrons placed: <b>${a?ndots(a):0}${assess||S.level>=3?'':'/'+V(t.el)}</b>`}
+ else if(mode==='ion')counter=`Dots: <b>${D.atoms[0]?ndots(D.atoms[0]):0}</b>${!assess?` · neutral ${t.el} has ${V(t.el)}`:''}`;
+ else if(mode==='ionic')counter=`Valence electrons on the page: <b>${tot}</b>${assess?'':` of ${totV}`} · Total charge: <b>${net>0?'+':net<0?'−':''}${Math.abs(net)}</b>`;
+ else{const used=tot+2*Object.values(D.bonds).reduce((x,b)=>x+b,0);counter=`Valence electrons used: <b>${used}</b>${assess?'':` of ${totV}`} (each bond = 2 electrons)`}
+ const sidesUI=sa?`<div class="sidegrid">${SIDES.map((nm,sd)=>{const bonded=bondSides(D,w.sel).has(sd);return `<div class="sidectl"><span>${nm[0].toUpperCase()+nm.slice(1)}</span><button class="cb" data-sdm="${sd}" ${!canDots||moveOnly||bonded||!sa.d[sd]?'disabled':''} aria-label="Remove a dot from the ${nm} side">−</button><b>${bonded?'bond':sa.d[sd]}</b><button class="cb" data-sdp="${sd}" ${!canDots||moveOnly||bonded||sa.d[sd]>=2?'disabled':''} aria-label="Add a dot to the ${nm} side">+</button></div>`}).join('')}</div>`:'';
+ const ionUI=sa&&canIon?`<div class="row"><button class="btn ghost sm" id="wBr" aria-pressed="${sa.br}">${sa.br?'Remove brackets':'Add brackets [ ]'}</button><span class="small">Charge</span><button class="cb" id="wQm" aria-label="Lower the charge">−</button><b class="eq">${chgTxt(sa.q)}</b><button class="cb" id="wQp" aria-label="Raise the charge">+</button></div>`:'';
+ const tgtM=mode==='ionic'?t.m:null,tgtX=mode==='ionic'?t.x:null;
+ return `<div class="ws" data-ws="${key}">
+ ${staged?`<div class="steps4"><span class="${stage>1?'ok':''}" ${stage===1?'aria-current="step"':''}>1. Draw neutral atoms</span><span class="${stage>2?'ok':''}" ${stage===2?'aria-current="step"':''}>2. Transfer electrons</span><span class="${w.done?'ok':''}" ${stage===3?'aria-current="step"':''}>3. Brackets + charges</span></div>`:''}
+ ${mode==='cov'?`<div class="mbank" role="group" aria-label="Atom bank">${COV_BANK.map(e=>`<button draggable="true" data-add="${e}" aria-label="Add a ${e} symbol">${e}<small>${V(e)} e⁻</small></button>`).join('')}</div>`:''}
+ ${mode==='ionic'&&canAtoms?`<div class="row"><span class="small">Atoms:</span><button class="btn ghost sm" data-addi="${tgtM}">+ ${tgtM}</button><button class="btn ghost sm" data-remi="${tgtM}">− ${tgtM}</button><button class="btn ghost sm" data-addi="${tgtX}">+ ${tgtX}</button><button class="btn ghost sm" data-remi="${tgtX}">− ${tgtX}</button></div>`:''}
+ <div class="canvas"><svg class="big" id="wsvg-${key.replace(/[^a-z0-9]/gi,'_')}" data-cell="${cell}" data-ox="${f1(ox)}" data-oy="${f1(oy)}" viewBox="0 0 ${f1(Wd)} ${f1(Ht)}" style="max-width:${mode==='cov'?'100%':f1(Math.min(Wd*1.35,640))+'px'};margin:auto" role="group" aria-label="Lewis drawing workspace">${s}</svg></div>
+ ${w.hold?`<p class="small" style="color:var(--accent)"><b>Holding 1 electron</b> (outlined). Click a side of another symbol to place it.</p>`:''}
+ <p class="small">${counter}</p>
+ <div class="row wrapbtns"><button class="btn ghost sm" data-wact="undo" ${w.hist.length?'':'disabled'}>↶ Undo</button><button class="btn ghost sm" data-wact="redo" ${w.fut.length?'':'disabled'}>↷ Redo</button><button class="btn ghost sm" data-wact="reset">Reset</button>
+  ${mode==='ion'&&canDots?'<button class="btn ghost sm" data-wact="rmE">Remove electron</button><button class="btn ghost sm" data-wact="addE">Add electron</button>':''}
+  ${mode==='ionic'&&!staged?`<button class="btn ghost sm" data-wact="tool" aria-pressed="${w.tool==='move'}">${w.tool==='move'?'Tool: move electrons':'Tool: add/remove dots'}</button>`:''}
+  ${mode==='cov'?`<button class="btn ghost sm" data-wact="bstyle">Bonds as: ${w.bstyle==='lines'?'lines':'dot pairs'}</button>`:''}
+  <button class="btn ghost sm" data-wact="dl">Download diagram</button>
+  ${staged&&stage===1?'<button class="btn" data-wact="stage1">Check atoms → transfer</button>':''}${staged&&stage===2?'<button class="btn ghost sm" data-wact="back1">Back to step 1</button>':''}
+  ${!assess&&(!staged||stage===3)?'<button class="btn" data-wact="check">Check</button>':''}</div>
+ ${sa?`<div class="selbox"><b>Selected: ${NAME(sa.el)} (${sa.el})</b>${sidesUI}${ionUI}<div class="row">${canDots&&!moveOnly?'<button class="btn ghost sm" data-wact="erase">Erase this atom’s dots</button>':''}${canAtoms?'<button class="btn ghost sm" data-wact="delA">Remove this atom</button>':''}</div></div>`:`<p class="small muted">${mode==='cov'?'Click a symbol to select it, or click around a symbol to place dots. Click the — between two neighboring atoms to add a shared pair.':'Click around the symbol to place dots, or click the symbol to select it for more controls.'}</p>`}
+ ${!assess?`<p class="fb ${w.ok?'ok':'no'}" aria-live="polite">${esc(w.fb)}</p>`:''}
+ ${(w.tried&&!assess)||o.showRef?`<div><button class="btn ghost sm" data-wact="ref" aria-pressed="${w.ref}">${w.ref?'Hide reference':'Compare with reference'}</button>${w.ref?`<div class="refbox"><p class="small muted">Reference diagram (equivalent rotations are also correct):</p>${svgOf(refD(t),Math.min(cell,100),{bstyle:w.bstyle,label:'Reference Lewis diagram'})}</div>`:''}</div>`:''}
+ </div>`}
+function WW(key,t,o,rer){const w=S.ws[key],mode=t.t,staged=mode==='ionic'&&o.staged;const root=$(`[data-ws="${key}"]`);if(!root)return;const svg=$('svg',root),cell=+svg.dataset.cell;
+ const snap=()=>JSON.stringify({D:w.D,stage:w.stage,neut:w.neut});
+ const after=()=>{const D=w.D;if(mode==='ion'){const a=D.atoms[0];if(a&&ndots(a)===V(a.el)&&!a.br&&!a.q)w.neut=true}
+  if(staged&&w.stage===2){const ms=D.atoms.filter(a=>isMetal(a.el)),xs=D.atoms.filter(a=>!isMetal(a.el));
+   if(ms.every(a=>!ndots(a))&&xs.every(a=>ndots(a)===8)){w.stage=3;w.fb='Transfer complete! Now add brackets and the correct charge to each ion (select each symbol).';w.ok=true}
+   else if(ms.every(a=>!ndots(a))){w.fb=`Every ${NAME(ms[0].el).toLowerCase()} atom has given away its electrons, but a ${NAME(xs[0].el).toLowerCase()} atom still needs more for an octet. Go back to step 1 and add another ${ms[0].el} atom.`;w.ok=false}
+   else if(xs.every(a=>ndots(a)>=8)){w.fb=`A ${NAME(ms[0].el).toLowerCase()} atom still has electrons, but every ${NAME(xs[0].el).toLowerCase()} already has 8. Go back to step 1 and add another ${xs[0].el} atom.`;w.ok=false}}};
+ const mut=fn=>{w.hist.push(snap());if(w.hist.length>60)w.hist.shift();w.fut=[];fn();after();save();rer()};
+ const restore=j=>{const x=JSON.parse(j);w.D=x.D;w.stage=x.stage;w.neut=x.neut;w.hold=null};
+ const moveOnly=()=>staged&&w.stage===2,canDots=()=>!(staged&&w.stage===3),moving=()=>moveOnly()||(mode==='ionic'&&!staged&&w.tool==='move');
+ const sideAct=(a,sd,dir)=>{const A=w.D.atoms[a];if(!A)return;
+  if(moving()){if(!w.hold){if(A.d[sd]>0){w.hold={a,s:sd};w.fb='';save();rer()}else{w.fb='Pick a side that has an electron to move.';w.ok=false;rer()}return}
+   if(w.hold.a===a&&w.hold.s===sd){w.hold=null;rer();return}if(A.d[sd]>=2){w.fb='That side already has 2 electrons. Choose another side.';w.ok=false;rer();return}
+   const h=w.hold;w.hold=null;mut(()=>{w.D.atoms[h.a].d[h.s]--;A.d[sd]++});return}
+  if(!canDots())return;mut(()=>{if(dir<0)A.d[sd]=Math.max(0,A.d[sd]-1);else A.d[sd]=(A.d[sd]+1)%3})};
+ const toSvg=ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+ let dg=null;
+ svg.addEventListener('pointerdown',ev=>{const sd=ev.target.closest('.sd'),at=ev.target.closest('.atm');if(sd){dg={kind:'s',a:+sd.dataset.a,s:+sd.dataset.s,x:ev.clientX,y:ev.clientY}}else if(at){ev.preventDefault();dg={kind:'a',a:+at.dataset.a,x:ev.clientX,y:ev.clientY};try{svg.setPointerCapture(ev.pointerId)}catch(e){}}});
+ svg.addEventListener('pointerup',ev=>{const d=dg;dg=null;if(!d)return;const moved=Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>8;
+  if(d.kind==='s'){if(!moved){sideAct(d.a,d.s,1);return}const el=document.elementFromPoint(ev.clientX,ev.clientY),tg=el&&el.closest&&el.closest('.sd');const A=w.D.atoms[d.a];
+   if(tg&&A&&A.d[d.s]>0&&!(staged&&w.stage===3)){const b=+tg.dataset.a,s2=+tg.dataset.s;if(!(b===d.a&&s2===d.s)&&w.D.atoms[b].d[s2]<2)mut(()=>{A.d[d.s]--;w.D.atoms[b].d[s2]++})}return}
+  if(d.kind==='a'){if(moved&&mode==='cov'){const p=toSvg(ev),c=Math.floor(p.x/cell),r=Math.floor(p.y/cell);if(c>=0&&r>=0&&c<GC&&r<GR&&!w.D.atoms.some(a=>a.c===c&&a.r===r))mut(()=>{w.D.atoms[d.a].c=c;w.D.atoms[d.a].r=r;cleanBonds(w.D)});return}w.sel=w.sel===d.a?null:d.a;save();rer()}});
+ svg.addEventListener('click',ev=>{const b=ev.target.closest('.bh');if(b)mut(()=>{const k=b.dataset.b,n=((w.D.bonds[k]||0)+1)%4;if(n)w.D.bonds[k]=n;else delete w.D.bonds[k];cleanBonds(w.D)})});
+ svg.addEventListener('keydown',ev=>{const sd=ev.target.closest('.sd'),at=ev.target.closest('.atm'),b=ev.target.closest('.bh');
+  if(sd){if(ev.key==='Enter'||ev.key===' '||ev.key==='+'){ev.preventDefault();sideAct(+sd.dataset.a,+sd.dataset.s,1)}else if(ev.key==='-'||ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();sideAct(+sd.dataset.a,+sd.dataset.s,-1)}}
+  else if(at){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const i=+at.dataset.a;w.sel=w.sel===i?null:i;save();rer()}}
+  else if(b){const k=b.dataset.b;if(['Enter',' ','+','='].includes(ev.key)){ev.preventDefault();mut(()=>{const n=((w.D.bonds[k]||0)+1)%4;if(n)w.D.bonds[k]=n;else delete w.D.bonds[k];cleanBonds(w.D)})}else if(['-','Delete','Backspace'].includes(ev.key)){ev.preventDefault();mut(()=>{const n=Math.max(0,(w.D.bonds[k]||0)-1);if(n)w.D.bonds[k]=n;else delete w.D.bonds[k]})}}});
+ if(mode==='cov'){const place=(el,c,r)=>{const D=w.D,free=(x,y)=>x>=0&&y>=0&&x<GC&&y<GR&&!D.atoms.some(a=>a.c===x&&a.r===y);
+   if(c==null){const an=w.sel!=null?D.atoms[w.sel]:D.atoms[D.atoms.length-1];if(!an){c=3;r=2}else{let f=null;for(const a of [an,...D.atoms]){f=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[a.c+dx,a.r+dy]).find(([x,y])=>free(x,y));if(f)break}if(!f)return;[c,r]=f}}else if(!free(c,r))return;
+   mut(()=>{D.atoms.push(newAtom(el,c,r));if(D.atoms.length===1)w.sel=0})};
+  $$('[data-add]',root).forEach(b=>{b.onclick=()=>place(b.dataset.add);b.ondragstart=e=>{try{e.dataTransfer.setData('text/plain',b.dataset.add)}catch(x){}}});
+  svg.addEventListener('dragover',e=>e.preventDefault());svg.addEventListener('drop',e=>{e.preventDefault();const el=e.dataTransfer.getData('text/plain');if(!COV_BANK.includes(el))return;const p=toSvg(e);place(el,Math.floor(p.x/cell),Math.floor(p.y/cell))})}
+ $$('[data-addi]',root).forEach(b=>b.onclick=()=>{if(w.D.atoms.length>=7){w.fb='That is enough atoms for this lab.';rer();return}mut(()=>{w.D.atoms.push(newAtom(b.dataset.addi,0,0));layoutIonic(w.D);w.sel=null})});
+ $$('[data-remi]',root).forEach(b=>b.onclick=()=>{const el=b.dataset.remi,D=w.D;if(D.atoms.filter(a=>a.el===el).length<=1)return;mut(()=>{const i=D.atoms.map(a=>a.el).lastIndexOf(el);D.atoms.splice(i,1);layoutIonic(D);w.sel=null})});
+ const sa=()=>w.sel!=null?w.D.atoms[w.sel]:null;
+ $$('[data-sdp]',root).forEach(b=>b.onclick=()=>mut(()=>{const a=sa();a.d[+b.dataset.sdp]=Math.min(2,a.d[+b.dataset.sdp]+1)}));
+ $$('[data-sdm]',root).forEach(b=>b.onclick=()=>mut(()=>{const a=sa();a.d[+b.dataset.sdm]=Math.max(0,a.d[+b.dataset.sdm]-1)}));
+ const br=$('#wBr',root);if(br)br.onclick=()=>mut(()=>{sa().br=!sa().br});
+ const qm=$('#wQm',root);if(qm)qm.onclick=()=>mut(()=>{sa().q=Math.max(-3,sa().q-1)});const qp=$('#wQp',root);if(qp)qp.onclick=()=>mut(()=>{sa().q=Math.min(3,sa().q+1)});
+ $$('[data-wact]',root).forEach(b=>b.onclick=()=>{const act=b.dataset.wact,D=w.D;
+  if(act==='undo'&&w.hist.length){w.fut.push(snap());restore(w.hist.pop());save();rer()}
+  else if(act==='redo'&&w.fut.length){w.hist.push(snap());restore(w.fut.pop());save();rer()}
+  else if(act==='reset')mut(()=>{w.D=initD(t,o);w.stage=1;w.neut=false;w.sel=null;w.hold=null;w.fb='';w.ok=false});
+  else if(act==='rmE')mut(()=>{const a=D.atoms[0];const sd=[3,2,1,0].find(s=>a.d[s]===1)??[3,2,1,0].find(s=>a.d[s]>0);if(sd!=null)a.d[sd]--});
+  else if(act==='addE')mut(()=>{const a=D.atoms[0];if(ndots(a)>=8)return;const sd=[0,1,2,3].find(s=>a.d[s]===0)??[0,1,2,3].find(s=>a.d[s]===1);a.d[sd]++});
+  else if(act==='tool'){w.tool=w.tool==='move'?'add':'move';w.hold=null;save();rer()}
+  else if(act==='bstyle'){w.bstyle=w.bstyle==='lines'?'dots':'lines';save();rer()}
+  else if(act==='erase')mut(()=>{sa().d=[0,0,0,0]});
+  else if(act==='delA'){const i=w.sel;mut(()=>{D.atoms.splice(i,1);const nb={};for(const k in D.bonds){const [p,q]=bpair(k);if(p===i||q===i)continue;nb[bk(p>i?p-1:p,q>i?q-1:q)]=D.bonds[k]}D.bonds=nb;if(mode==='ionic')layoutIonic(D);w.sel=null})}
+  else if(act==='ref'){w.ref=!w.ref;save();rer()}
+  else if(act==='dl'){try{const blob=new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n`+svgOf(D,cellOf(t),{bstyle:w.bstyle}).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')],{type:'image/svg+xml'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`lewis-${TK(t).short.replace(/[^A-Za-z0-9]/g,'')||'diagram'}.svg`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){}}
+  else if(act==='stage1'){const els=new Set(D.atoms.map(a=>a.el));const bad=D.atoms.find(a=>ndots(a)!==V(a.el)||a.br||a.q);
+   if(!els.has(t.m)||!els.has(t.x)){w.fb=`You need at least one ${t.m} and one ${t.x}.`;w.ok=false}else if(bad){w.fb=`Draw each neutral atom first: ${NAME(bad.el).toLowerCase()} has ${V(bad.el)} valence electron${V(bad.el)>1?'s':''} and no charge.`;w.ok=false}
+   else{w.hist.push(snap());w.stage=2;w.fb=`Neutral atoms ✓. Now transfer: click a ${t.m} electron to pick it up, then click a side of a ${t.x} atom (or drag the dot).`;w.ok=true;after()}save();rer()}
+  else if(act==='back1')mut(()=>{w.stage=1;D.atoms.forEach(a=>a.d=convDots(V(a.el)));w.hold=null;w.fb='Back at step 1: the atoms are neutral again. Add atoms if you need more, then check again.';w.ok=false});
+  else if(act==='check'){let r=VAL[mode](D,t);if(mode==='ion'&&!w.neut&&!o.assess){r={ok:false,msg:`Step 1 first: draw the neutral ${t.el} atom with ${V(t.el)} dots. Then remove or add electrons to form the ion.`}}
+   w.fb=r.msg;w.ok=r.ok;w.tried=true;if(r.ok)w.done=true;save();rer();if(o.onCheck)o.onCheck(r)}});}
+
+/* ---------- glossary ---------- */
+const A1=(el,d,br,q)=>({atoms:[Object.assign(newAtom(el,0,0),{d,br:!!br,q:q||0})],bonds:{}});
+const GL=[['valence electron','An electron in the outermost shell of an atom. Lewis diagrams show only valence electrons.',()=>'O: 2-<b>6</b> → 6 dots'],
+ ['Lewis electron-dot diagram','A drawing that shows valence electrons as dots around an element symbol.',()=>svgOf(A1('O',[2,1,2,1]),80,{label:'Lewis symbol for O'})],
+ ['lone pair','A pair of valence electrons that belongs to one atom and is not shared.',()=>svgOf(refD({t:'cov',k:'H2O'}),60,{label:'water with two lone pairs'})],
+ ['bonding pair','A shared pair of electrons between two atoms, drawn as two dots or one line.',()=>svgOf(refD({t:'cov',k:'H2'}),60,{bstyle:'dots',label:'H:H'})],
+ ['single bond','One shared pair of electrons, drawn as one line (—). A line is 2 electrons, not 1.',()=>svgOf(refD({t:'cov',k:'Cl2'}),60,{label:'Cl—Cl'})],
+ ['double bond','Two shared pairs (4 electrons), drawn as two lines (=).',()=>svgOf(refD({t:'cov',k:'O2'}),60,{label:'O=O'})],
+ ['triple bond','Three shared pairs (6 electrons), drawn as three lines (≡).',()=>svgOf(refD({t:'cov',k:'N2'}),60,{label:'N≡N'})],
+ ['cation','A positive ion. In a Lewis diagram: brackets, no dots (if all valence electrons were lost), and a + charge.',()=>svgOf(A1('Na',[0,0,0,0],1,1),80,{label:'[Na]+'})],
+ ['anion','A negative ion. In a Lewis diagram: brackets, a full octet of dots, and a − charge.',()=>svgOf(A1('Cl',[2,2,2,2],1,-1),80,{label:'[Cl]−'})],
+ ['ionic bond','The electrostatic attraction between oppositely charged ions. Ionic diagrams show separate bracketed ions, no shared pairs.',()=>svgOf(refD({t:'ionic',m:'Na',x:'Cl'}),70,{label:'NaCl ionic diagram'})],
+ ['covalent bond','A shared pair of electrons between two atoms (usually nonmetals).',()=>svgOf(refD({t:'cov',k:'HCl'}),60,{label:'H—Cl'})],
+ ['octet rule','Atoms tend to end up with 8 valence electrons (hydrogen: 2, a duet). A useful guide with exceptions.',()=>'Cl⁻: 8 · H in H₂: 2']];
+const GDEF=Object.fromEntries(GL.map(g=>[g[0],g[1]]));
+const T=(w,l)=>`<button class="term" data-term="${w}">${l||w}</button>`;
+let glossSel=0;
+function renderGloss(){const g=GL[glossSel];$('#gloss').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Glossary</h3><button class="btn ghost sm" id="glossClose">Close</button></div><div class="glossterms">${GL.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===glossSel}">${x[0]}</button>`).join('')}</div><div class="glossdef" aria-live="polite"><div style="flex:1 1 260px"><b style="text-transform:capitalize">${g[0]}</b><p>${g[1]}</p></div><div>${g[2]()}</div></div>`;
+ $$('[data-g]').forEach(b=>b.onclick=()=>{glossSel=+b.dataset.g;renderGloss()});$('#glossClose').onclick=()=>toggleGloss(false)}
+function toggleGloss(on){$('#gloss').hidden=!on;$('#glossBtn').setAttribute('aria-expanded',String(on));if(on)renderGloss()}
+/* ---------- shared UI helpers ---------- */
+function hint(id,text){if(S.level===4)return '';if(S.level===1)return `<p class="hint"><b>Hint:</b> ${text}</p>`;
+ return `<div><button class="btn ghost sm" data-hint="${id}" aria-expanded="false">Show hint</button><p class="hint" id="h-${id}" hidden><b>Hint:</b> ${text}</p></div>`}
+const starter=t=>S.level<=2?`<p class="starter">Sentence starter: ${t}</p>`:'';
+function mcHTML(key,q,st,opts={}){const a=st[key];const ok=a!=null&&q.o[a][1];
+ return `<fieldset class="mc" data-mc="${key}"><legend>${q.q}</legend>${sshuf(q.o.length,key).map(i=>`<label class="opt"><input type="radio" name="mc-${key}" value="${i}" ${a===i?'checked':''}><span>${q.o[i][0]}</span></label>`).join('')}
+ <p class="fb ${a==null?'':ok?'ok':'no'}" aria-live="polite">${a==null?'':(ok?'Correct. ':'Not quite. ')+(q.o[a][2]||'')}</p></fieldset>`}
+function wireMC(root,st,qs,after){$$('[data-mc]',root).forEach(fs=>{const key=fs.dataset.mc;$$('input',fs).forEach(r=>r.onchange=()=>{st[key]=+r.value;save();after?after():null})})}
+
+/* ---------- Bohr + Lewis drawings ---------- */
+function bohr(Z,ne,opts={}){const e=Object.values(EL).find(x=>x.Z===Z),N=e.A-Z,q=Z-ne,sh=shells(ne),R=[44,66,88,110];let s=`<svg class="atom" viewBox="0 0 260 260" role="img" aria-label="${e.name} ${q?'ion':'atom'}: ${Z} protons, ${N} neutrons, ${ne} electrons in shells ${cfg(ne)}">`;
+ const used=Math.max(sh.length,shells(Z).length);
+ for(let i=0;i<used;i++)s+=`<circle cx="130" cy="130" r="${R[i]}" fill="none" stroke="var(--line)" stroke-width="1.5" ${i>=sh.length?'stroke-dasharray="4 4"':''}/>`;
+ if(q)s+=`<circle cx="130" cy="130" r="${R[Math.max(0,sh.length-1)]+10}" fill="none" stroke="${q>0?'var(--cat)':'var(--an)'}" stroke-width="3" stroke-dasharray="7 5"/>`;
+ s+=`<circle cx="130" cy="130" r="28" fill="var(--panel2)" stroke="var(--muted)"/><text x="130" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pro)">${Z} p⁺</text><text x="130" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="var(--neu)">${N} n⁰</text>`;
+ sh.forEach((c,i)=>{for(let k=0;k<c;k++){const a=(-90+k*360/c+i*14)*Math.PI/180;s+=`<circle cx="${f1(130+R[i]*Math.cos(a))}" cy="${f1(130+R[i]*Math.sin(a))}" r="5.5" fill="var(--ele)" stroke="var(--particle-edge)"/>`}});
+ s+=`<text x="252" y="26" text-anchor="end" font-size="22" font-weight="700" fill="${q>0?'var(--cat)':q<0?'var(--an)':'var(--ink)'}">${e.sym}${sup(q)}</text>`;
+ return s+'</svg>'}
+function lewis(sym,dots,q){let s=`<svg class="lewis" viewBox="0 0 150 90" role="img" aria-label="Lewis diagram of ${sym}${q?sup(q):''} with ${q>0?0:dots} dots">`;
+ const cx=75,cy=47,D=[[0,-24],[24,0],[0,24],[-24,0]];
+ if(q>0){s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text><text x="${cx+22}" y="${cy-8}" font-size="16" font-weight="700" fill="var(--cat)">${sup(q)}</text>`;return s+'</svg>'}
+ const n=q<0?8:dots;for(let side=0;side<4;side++){const cnt=(n>side?1:0)+(n>side+4?1:0),[dx,dy]=D[side];
+  for(let j=0;j<cnt;j++){const o=cnt===2?(j?6:-6):0,x=cx+dx+(side%2===0?o:0),y=cy+dy+(side%2===1?o:0)-1;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" fill="var(--ele)"/>`}}
+ s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text>`;
+ if(q<0)s+=`<text x="${cx-40}" y="${cy+12}" font-size="40" fill="var(--muted)">[</text><text x="${cx+30}" y="${cy+12}" font-size="40" fill="var(--muted)">]</text><text x="${cx+44}" y="${cy-14}" font-size="16" font-weight="700" fill="var(--an)">${sup(q)}</text>`;
+ return s+'</svg>'}
+
+
+/* ---------- task lists ---------- */
+const tid=t=>t.t+(t.el||'')+(t.q||'')+(t.m||'')+(t.x||'')+(t.k||'');
+const wkey=(v,t)=>v+':'+tid(t);
+const tDone=(v,t)=>!!(S.ws[wkey(v,t)]&&S.ws[wkey(v,t)].done);
+const TL={m1:()=>(short()?['Na','C','O','Cl']:['Na','Mg','Al','C','N','O','Cl','Ne']).map(el=>({t:'atom',el})),
+ m2:()=>[['Na',1],['Cl',-1],...(short()?[['Mg',2],['O',-2]]:[['Mg',2],['Ca',2],['Al',3],['F',-1],['O',-2],['S',-2]])].map(([el,q])=>({t:'ion',el,q})),
+ m3:()=>[...[['Na','Cl'],['Mg','O'],['Mg','Cl']].map(([m,x])=>({t:'ionic',m,x,st:1})),...(short()?[['Na','O']]:[['Al','O'],['Li','F'],['Ca','Cl'],['Na','O'],['Mg','N']]).map(([m,x],i)=>({t:'ionic',m,x,st:short()?0:(i===0?1:0)}))],
+ m4:()=>(short()?['H2','H2O','O2','CO2']:['H2','Cl2','H2O','O2','N2','CO2','CH4','NH3','HCl','HF','CCl4']).map(k=>({t:'cov',k})),
+ m5:()=>(short()?[['ionic','Na','F'],['ionic','Mg','Cl'],['cov','H2O'],['cov','CO2']]:[['ionic','Na','F'],['ionic','Ca','O'],['ionic','Li','Cl'],['ionic','Mg','Cl'],['cov','H2'],['cov','H2O'],['cov','NH3'],['cov','O2'],['cov','CO2']]).map(a=>a[0]==='ionic'?{t:'ionic',m:a[1],x:a[2]}:{t:'cov',k:a[1]})};
+const modDone=v=>TL[v]().every(t=>tDone(v,t));
+function chipsHTML(v,ts,sel,extra){return `<div class="tchips" role="group" aria-label="Diagrams to draw">${ts.map((t,i)=>`<button data-tsel="${i}" aria-current="${i===sel}" class="${tDone(v,t)?'ok':''}">${t.st?'Guided: ':''}${TK(t).short}${tDone(v,t)?' ✓':''}</button>`).join('')}${extra||''}</div>`}
+function wireChips(v){$$('[data-tsel]').forEach(b=>b.onclick=()=>{S.sel[v]=+b.dataset.tsel;save();show(v)})}
+const curT=v=>{const ts=TL[v]();S.sel[v]=clamp(S.sel[v],0,ts.length-1);return ts[S.sel[v]]};
+function wsBlock(v,t,o,side){return `<div class="wide"><div class="card"><div class="row" style="justify-content:space-between"><h3>${TK(t).title}</h3>${tDone(v,t)?'<span class="badge ok">done ✓</span>':''}</div>${W(wkey(v,t),t,o)}${tDone(v,t)&&S.sel[v]<TL[v]().length-1?`<button class="btn sm" id="nextT" style="justify-self:start">Next diagram ▶</button>`:''}</div><div class="stack">${side}</div></div>`}
+function wireWs(v,t,o){WW(wkey(v,t),t,o,()=>show(v,true));const n=$('#nextT');if(n)n.onclick=()=>{S.sel[v]++;save();show(v)}}
+
+/* ---------- Module 1: atoms ---------- */
+const PT_COLS=[1,2,13,14,15,16,17,18];
+function periodOf(Z){return Z<=2?1:Z<=10?2:Z<=18?3:4}
+function m1(){const ts=TL.m1(),free=S.sel.m1===-1,t=free?{t:'atom',el:S.m1el}:curT('m1'),e=EL[t.el];let cells='';PT_COLS.forEach(g=>cells+=`<span class="gh">${g}</span>`);
+ for(let p=1;p<=4;p++)PT_COLS.forEach(g=>{const el=E.find(x=>x.g===g&&periodOf(x.Z)===p);cells+=el?`<button class="elb ${el.cat}" data-el="${el.sym}" aria-pressed="${el.sym===t.el}" aria-label="${el.name}, atomic number ${el.Z}"><span class="z">${el.Z}</span><span class="s">${el.sym}</span></button>`:`<span class="gap"></span>`});
+ const o={partial:S.level===1};
+ const side=`<div class="card"><h3>${e.name} (${e.sym})</h3><div class="readout"><div class="ro"><span>Atomic number</span><b>${e.Z}</b></div><div class="ro"><span>Group</span><b>${e.g}</b></div><div class="ro"><span>Valence electrons</span><b>${val(e.Z)}</b></div><div class="ro"><span>Type</span><b style="font-size:.95rem">${e.cat==='noble'?'noble gas':e.cat}</b></div></div></div>
+  <div class="card"><h3>How to draw it</h3><ol style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Find the valence electrons (group 1, 2 → 1, 2; group 13–18 → 3–8).</li><li>Place one dot on each side (top, right, bottom, left) before pairing.</li><li>Then pair dots until you reach the valence count.</li><li>Any rotation of a correct pattern is also correct.</li></ol>${hint('m1'+t.el,`${e.name} has ${val(e.Z)} valence electron${val(e.Z)>1?'s':''}. ${val(e.Z)<=4?'Put them on separate sides.':'Put 1 on every side first, then pair '+(val(e.Z)-4)+'.'}`)}</div>
+  <div class="note mis"><b>Misconceptions:</b> Lewis dots show only <b>valence</b> electrons, not all electrons. Not every side needs two dots: singles go first.</div>`;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 1 · 6 min</p><h2>Draw Lewis dots for atoms</h2><p>A ${T('Lewis electron-dot diagram')} shows the ${T('valence electron','valence electrons')} of an atom as dots around its symbol. Click each side of the symbol to place a dot; click again to pair, and once more to clear that side.</p></div></div>
+ ${chipsHTML('m1',ts,free?-1:S.sel.m1,`<button data-free aria-current="${free}">Free practice: pick any element ↓</button>`)}
+ <details class="goals" ${free?'open':''} style="margin-top:0"><summary>Periodic table (elements 1–20)</summary><div class="tablewrap" style="margin-top:10px"><div class="ptable">${cells}</div></div></details>
+ ${wsBlock('m1',t,o,side)}</section>`}
+function m1w(){wireChips('m1');const free=S.sel.m1===-1,t=free?{t:'atom',el:S.m1el}:curT('m1');wireWs('m1',t,{partial:S.level===1});
+ $('[data-free]').onclick=()=>{S.sel.m1=-1;save();show('m1')};$$('[data-el]').forEach(b=>b.onclick=()=>{S.m1el=b.dataset.el;S.sel.m1=-1;save();show('m1',true)})}
+
+/* ---------- Module 2: ions ---------- */
+function m2(){const ts=TL.m2(),t=curT('m2'),w=wsGet(wkey('m2',t),t,{}),a=w.D.atoms[0]||newAtom(t.el,0,0),v=V(t.el);
+ const st=[[w.neut,`Draw the neutral ${t.el} atom (${v} dot${v>1?'s':''}).`],[w.neut&&ndots(a)===(t.q>0?0:8),t.q>0?`Remove ${t.q} electron${t.q>1?'s':''} (“Remove electron”).`:`Add ${-t.q} electron${-t.q>1?'s':''} to complete the octet.`],[a.br,'Add brackets (select the symbol).'],[a.q===t.q,'Write the charge outside the brackets.']];
+ const side=`<div class="card"><h3>Steps</h3><div class="alist">${st.map(([ok,txt],i)=>`<div class="${ok?'ok':''}">${ok?'✓':i+1+'.'} ${txt}</div>`).join('')}</div>${hint('m2'+tid(t),t.q>0?`${NAME(t.el)} is a metal in group ${EL[t.el].g}: it loses all ${v} valence electron${v>1?'s':''}, so the ion has no dots and a ${chgTxt(t.q)} charge.`:`${NAME(t.el)} has ${v} valence electrons and gains ${8-v} to reach 8, so the charge is ${chgTxt(t.q)}.`)}</div>
+  <div class="card"><h3>Student check</h3><p>Why does the chloride ion have eight dots while the neutral chlorine atom has seven?</p>${starter('“The chloride ion has eight dots because…”')}<textarea id="m2note" aria-label="Your answer" style="min-height:70px;font-family:var(--body)">${esc(S.m2note)}</textarea><button class="btn ghost sm" id="m2show" ${S.m2note.trim().length<8?'disabled':''} style="justify-self:start">Show explanation</button>${S.m2shown?'<p class="note ok">Chlorine gained one electron (often from a metal like sodium). 7 + 1 = 8 valence electrons: a complete octet, and one extra negative charge, so it is Cl⁻.</p>':''}</div>
+  <div class="note"><b>Drawing rules:</b> cations that lost all their valence electrons have no dots; common anions show a full octet; the charge goes outside the brackets; no bond lines between separate ions.</div>`;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 2 · 6 min</p><h2>Draw Lewis diagrams for ions</h2><p>Start with the neutral atom, then remove or add electrons. A ${T('cation')} lost electrons; an ${T('anion')} gained them. Ions get brackets with the charge outside.</p></div></div>
+ ${chipsHTML('m2',ts,S.sel.m2)}${wsBlock('m2',t,{},side)}</section>`}
+function m2w(){wireChips('m2');const t=curT('m2');wireWs('m2',t,{});const n=$('#m2note');n.oninput=()=>{S.m2note=n.value;save();$('#m2show').disabled=n.value.trim().length<8};$('#m2show').onclick=()=>{S.m2shown=true;save();show('m2',true)}}
+
+/* ---------- Module 3: ionic diagrams ---------- */
+function m3(){const ts=TL.m3(),t=curT('m3'),[a,b]=ratio(t.m,t.x);
+ const side=`<div class="card"><h3>${t.st?'Guided investigation':'Practice: draw it on your own'}</h3><ol style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Draw the original valence dots on each neutral atom.</li><li>Transfer the correct number of electrons from metal to nonmetal.</li><li>Form bracketed positive and negative ions.</li><li>Write charges outside the brackets.</li><li>Show complete octets on the anions.</li><li>Balance the total ionic charge (add atoms if needed).</li><li>Use the lowest whole-number ratio.</li></ol>
+  ${hint('m3'+tid(t),`${NAME(t.m)} has ${V(t.m)} valence electron${V(t.m)>1?'s':''} to give (${chgTxt(ionQ(t.m))}); each ${NAME(t.x).toLowerCase()} needs ${8-V(t.x)} (${chgTxt(ionQ(t.x))}). ${a!==b?`You will need more than one of ${a>1&&b>1?'each':'one kind of'} atom.`:'One of each balances.'}`)}</div>
+  <div class="note"><b>Scientific accuracy:</b> never draw a bond line or shared pair between ions. Ionic bonding is the electrostatic attraction among oppositely charged ions in a lattice; the transfer just models how the ions form.</div>
+  <div class="note mis"><b>Misconception:</b> the numbers of ions don't have to be equal. The total charge must be zero (MgCl₂ = 1 Mg²⁺ + 2 Cl⁻).</div>`;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 3 · 9 min</p><h2>Draw ionic bonding diagrams</h2><p>Draw the neutral atoms, transfer electrons from the metal to the nonmetal (click a dot to pick it up, then click where it goes, or drag it), then turn the atoms into bracketed ions.</p></div></div>
+ ${chipsHTML('m3',ts,S.sel.m3)}${wsBlock('m3',t,{staged:!!t.st},side)}</section>`}
+function m3w(){wireChips('m3');const t=curT('m3');wireWs('m3',t,{staged:!!t.st})}
+
+/* ---------- Module 4: covalent structures ---------- */
+function m4(){const ts=TL.m4(),t=curT('m4'),want=COV[t.k],tot=Object.entries(want).reduce((s,[e,n])=>s+n*V(e),0);
+ const side=`<div class="card"><h3>Drawing rules</h3><ol style="margin:0;padding-left:20px;display:grid;gap:4px;font-size:.92rem"><li>Count total valence electrons${S.level<=2?` (here: ${Object.entries(want).map(([e,n])=>`${n}×${V(e)}`).join(' + ')} = ${tot})`:''}.</li><li>Add the atoms from the bank.</li><li>Put the central atom in the middle when there is one.</li><li>Create bonding pairs (click — between neighbors; click again for double or triple).</li><li>Place remaining electrons as lone pairs.</li><li>Check: 2 for hydrogen, 8 for the others.</li><li>Confirm every electron was used once.</li><li>Check the structure.</li></ol>
+  ${hint('m4'+t.k,{H2:'Each H has 1 electron: one shared pair, no lone pairs.',Cl2:'One shared pair, then 3 lone pairs on each Cl.',H2O:'O in the middle: two single bonds to H, then 2 lone pairs on O.',O2:'One pair leaves each O short. Try a double bond, then 2 lone pairs on each O.',N2:'A triple bond, then 1 lone pair on each N.',CO2:'C in the middle with a double bond to each O; each O gets 2 lone pairs; C gets none.',CH4:'C in the middle with 4 single bonds to H.',NH3:'N in the middle, 3 single bonds to H, 1 lone pair on N.',HCl:'One shared pair; 3 lone pairs on Cl.',HF:'One shared pair; 3 lone pairs on F.',CCl4:'C in the middle with 4 single bonds; 3 lone pairs on each Cl.'}[t.k])}
+  <p class="small muted">Rings on the canvas: green = complete, amber dashed = not yet, red dashed = too many.</p></div>
+  <div class="note">Lewis structures are electron bookkeeping: they show bonds and lone pairs, not the real 3-D shape of the molecule.</div>
+  <div class="note mis"><b>Misconceptions:</b> one line = one shared <b>pair</b> (2 electrons), not 1 electron. Lone pairs must be drawn. Hydrogen needs only 2 (a duet), and the octet rule has exceptions.</div>`;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 4 · 10 min</p><h2>Draw covalent Lewis structures</h2><p>Place atoms, create shared pairs, and add lone pairs. Switch bonds between lines and dot pairs: one line = one ${T('bonding pair')}.</p></div></div>
+ ${chipsHTML('m4',ts,S.sel.m4)}${wsBlock('m4',t,{},side)}</section>`}
+function m4w(){wireChips('m4');wireWs('m4',curT('m4'),{})}
+
+/* ---------- Module 5: ionic vs covalent challenge ---------- */
+function m5(){const ts=TL.m5(),t=curT('m5'),i=S.sel.m5,ch=S.m5.type[tid(t)],right=t.t==='ionic'?'ionic':'cov',okType=ch===right;
+ const why=t.t==='ionic'?`${NAME(t.m)} is a metal and ${NAME(t.x).toLowerCase()} is a nonmetal, so electrons are transferred: ionic.`:`${Object.keys(COV[t.k]).map(e=>NAME(e)).join(' and ')} ${Object.keys(COV[t.k]).length>1?'are':'is a'} nonmetal${Object.keys(COV[t.k]).length>1?'s':''}, so electrons are shared: covalent.`;
+ const chooser=`<div class="card"><h3>Step 1: ionic or covalent?</h3><div class="chips" role="group" aria-label="Bonding type"><button data-ty="ionic" aria-pressed="${ch==='ionic'}">Ionic bonding</button><button data-ty="cov" aria-pressed="${ch==='cov'}">Covalent bonding</button></div>${ch?`<p class="fb ${okType?'ok':'no'}">${okType?'Correct. ':'Not quite. '}${why}</p>`:''}</div>`;
+ const side=`${chooser}<div class="card"><h3>Reflection</h3><p>How are Lewis diagrams for ionic compounds different from Lewis diagrams for covalent molecules?</p>${starter('“Ionic diagrams show… while covalent diagrams show…”')}<textarea id="m5refl" aria-label="Your reflection" style="min-height:80px;font-family:var(--body)">${esc(S.m5.refl)}</textarea><button class="btn ghost sm" id="m5show" ${S.m5.refl.trim().length<10?'disabled':''} style="justify-self:start">Compare with expected answer</button>${S.m5.reflShown?'<p class="note ok">Ionic diagrams show separate charged ions, usually in brackets with charges, made by transferring electrons. Covalent diagrams show electron pairs shared between bonded atoms (lines or dot pairs), with lone pairs and no charges.</p>':''}</div>`;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 5 · 7 min</p><h2>Ionic vs. covalent drawing challenge</h2><p>Decide the bonding type first, then draw it on your own. No guided steps this time.</p></div></div>
+ ${chipsHTML('m5',ts,i)}
+ <div class="wide"><div class="card"><div class="row" style="justify-content:space-between"><h3>${TK(t).short}</h3>${tDone('m5',t)?'<span class="badge ok">done ✓</span>':''}</div>${okType?W(wkey('m5',t),t,{}):'<p class="muted">Choose the correct bonding type to open the drawing workspace.</p>'}${okType&&tDone('m5',t)&&i<ts.length-1?'<button class="btn sm" id="nextT" style="justify-self:start">Next ▶</button>':''}</div><div class="stack">${side}</div></div></section>`}
+function m5w(){wireChips('m5');const t=curT('m5');if(S.m5.type[tid(t)]===(t.t==='ionic'?'ionic':'cov'))wireWs('m5',t,{});
+ $$('[data-ty]').forEach(b=>b.onclick=()=>{S.m5.type[tid(t)]=b.dataset.ty;save();show('m5',true)});
+ const r=$('#m5refl');r.oninput=()=>{S.m5.refl=r.value;save();$('#m5show').disabled=r.value.trim().length<10};$('#m5show').onclick=()=>{S.m5.reflShown=true;save();show('m5',true)}}
+const m5Done=()=>modDone('m5')&&S.m5.reflShown;
+
+/* ---------- Module 6: mastery assessment ---------- */
+const AQ=[{t:'atom',el:'O'},{t:'atom',el:'N'},{t:'ion',el:'Na',q:1},{t:'ion',el:'Cl',q:-1},{t:'ionic',m:'Na',x:'Cl'},{t:'ionic',m:'Mg',x:'O'},{t:'cov',k:'H2'},{t:'cov',k:'H2O'},{t:'cov',k:'O2'},{t:'cov',k:'CO2'}];
+const aKey=i=>'m6:q'+i;
+function grade(i){const t=AQ[i],w=wsGet(aKey(i),t,{});return VAL[t.t](w.D,t)}
+function m6(){const st=S.m6,i=clamp(S.sel.m6,0,9),t=AQ[i],res=st.res,sub=st.sub,locked=res&&res[i]&&res[i].ok;
+ const total=res?res.reduce((s,r)=>s+r.pts,0):0;
+ const tabs=`<div class="qchips" role="group" aria-label="Questions">${AQ.map((q,j)=>`<button data-q="${j}" aria-current="${j===i}" class="${sub&&res?(res[j].ok?'ok':'no'):''}" aria-label="Question ${j+1}">${j+1}</button>`).join('')}</div>`;
+ let body;if(locked&&!sub){body=`<p class="badge ok">Correct on a previous attempt: locked.</p>${svgOf(S.ws[aKey(i)].D,Math.min(cellOf(t),110))}`}
+ else body=W(aKey(i),t,{assess:true,showRef:sub});
+ const fb=sub&&res?`<div class="card"><h3>Question ${i+1}: ${res[i].pts}/10</h3><div class="alist">${res[i].parts.map(([n,p,m])=>`<div class="${p===m?'ok':'over'}">${p}/${m} · ${n}</div>`).join('')}</div><p class="${res[i].ok?'fb ok':'exp'}">${esc(res[i].msg)}</p></div>`:'';
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 6 · 7 min</p><h2>Mastery assessment</h2><p>Ten diagrams, all drawn by you. No feedback until you submit; then each diagram is scored with the rubric (10 points each).</p></div></div>
+ ${sub&&res?`<div class="card"><div class="row" style="justify-content:space-between"><div><p class="scoreline">${total}/100 · ${total}%</p><p><b>${mastery(total)}</b>${st.first!=null&&st.first!==total?` · first try ${st.first}%`:''}</p></div><div class="row">${res.some(r=>!r.ok)?'<button class="btn" id="retry">Retry missed diagrams</button>':''}<button class="btn ghost" id="printB">Print</button></div></div></div>`:''}
+ ${tabs}<div class="wide"><div class="card"><h3>${i+1}. ${TK(t).title}</h3>${body}<div class="row"><button class="btn ghost sm" id="qPrev" ${i===0?'disabled':''}>◀ Previous</button><button class="btn ghost sm" id="qNext" ${i===9?'disabled':''}>Next ▶</button></div></div>
+ <div class="stack">${fb}${!sub?`<div class="card"><h3>Ready?</h3><p class="small">Every diagram is checked for symbols, electron counts, charges and brackets, bonding pairs, and lone pairs. Equivalent rotations count as correct.</p><button class="btn" id="aSubmit">Submit all 10</button><p class="fb no" id="aMsg"></p></div>`:''}
+ ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</div></div></section>`}
+const mastery=p=>p>=90?'Mastery':p>=70?'Proficient':p>=50?'Approaching':'Developing';
+function report(){const st=S.m6,res=st.res||[],tot=res.reduce((s,r)=>s+r.pts,0),L=['','Beginning','Developing','Approaching','Proficient'][S.level];
+ return `Lewis Dot Lab: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery assessment: ${tot}/100 (${tot}%) · ${mastery(tot)}${st.first!=null?` · first try ${st.first}%`:''}\n${AQ.map((t,i)=>`${i+1}. ${TK(t).short}: ${res[i]?res[i].pts:0}/10`).join('\n')}`}
+function m6w(){const st=S.m6,i=clamp(S.sel.m6,0,9),t=AQ[i];if(!(st.res&&st.res[i]&&st.res[i].ok&&!st.sub))WW(aKey(i),t,{assess:true,showRef:st.sub},()=>show('m6',true));
+ $$('[data-q]').forEach(b=>b.onclick=()=>{S.sel.m6=+b.dataset.q;save();show('m6')});$('#qPrev').onclick=()=>{S.sel.m6=i-1;save();show('m6')};$('#qNext').onclick=()=>{S.sel.m6=i+1;save();show('m6')};
+ const sb=$('#aSubmit');if(sb)sb.onclick=()=>{const empty=AQ.map((q,j)=>{const w=S.ws[aKey(j)];return !w||(!w.D.atoms.length||(q.t!=='cov'&&w.hist.length===0))?j+1:null}).filter(Boolean);
+  if(empty.length&&!sb.dataset.confirm){$('#aMsg').textContent=`Questions ${empty.join(', ')} look unfinished. Press Submit again to submit anyway.`;sb.dataset.confirm='1';return}
+  st.res=AQ.map((q,j)=>{const r=grade(j);return {ok:r.ok,pts:r.ok?10:r.pts,msg:r.msg,parts:r.parts}});const tot=st.res.reduce((s,r)=>s+r.pts,0);if(st.first==null)st.first=tot;st.sub=true;save();show('m6')};
+ const rt=$('#retry');if(rt)rt.onclick=()=>{st.sub=false;save();show('m6')};const pb=$('#printB');if(pb)pb.onclick=()=>window.print();
+ const ni=$('#nameIn');if(ni)ni.oninput=()=>{S.name=ni.value;save();$('#report').value=report()};
+ const cp=$('#copyR');if(cp)cp.onclick=()=>{const tx=$('#report'),ok=()=>$('#copyMsg').textContent='Copied.',bad=()=>{tx.focus();tx.select();$('#copyMsg').textContent='Press Ctrl+C (⌘C) to copy.'};try{navigator.clipboard.writeText(tx.value).then(ok,bad)}catch(e){bad()}}}
+
+/* ---------- Extension: find and fix ---------- */
+const mkD=(atoms,bonds)=>({atoms:atoms.map(([el,c,r,d,br,q])=>Object.assign(newAtom(el,c,r),{d,br:!!br,q:q||0})),bonds});
+const FIX=[{t:{t:'cov',k:'H2O'},pre:mkD([['H',0,0,[0,0,0,0]],['O',1,0,[0,0,0,0]],['H',2,0,[0,0,0,0]]],{'0-1':1,'1-2':1}),err:'missing lone pairs'},
+ {t:{t:'cov',k:'NH3'},pre:mkD([['H',0,0,[0,0,0,0]],['N',1,0,[2,0,0,0]],['H',2,0,[0,0,0,0]],['H',1,1,[0,0,0,0]]],{'0-1':1,'1-2':1,'1-3':2}),err:'too many bonds'},
+ {t:{t:'cov',k:'CO2'},pre:mkD([['O',0,0,[2,0,2,2]],['C',1,0,[0,0,0,0]],['O',2,0,[2,2,2,0]]],{'0-1':1,'1-2':1}),err:'wrong bond order (C has only 4 electrons)'},
+ {t:{t:'ionic',m:'Mg',x:'Cl'},pre:mkD([['Mg',0,0,[0,0,0,0],1,2],['Cl',2,0,[2,2,2,2],1,-1]],{}),err:'wrong ion ratio'},
+ {t:{t:'ionic',m:'Al',x:'O'},pre:mkD([['Al',0,0,[0,0,0,0],1,3],['Al',2,0,[0,0,0,0],1,3],['O',4,0,[2,2,2,2],0,-1],['O',6,0,[2,2,2,2],1,-2],['O',8,0,[2,2,2,2],1,-2]],{}),err:'incorrect charge and missing brackets'}];
+const O3=a=>a?mkD([['O',0,0,[2,0,2,0]],['O',1,0,[2,0,0,0]],['O',2,0,[2,2,2,0]]],{'0-1':2,'1-2':1}):mkD([['O',0,0,[2,0,2,2]],['O',1,0,[2,0,0,0]],['O',2,0,[2,0,2,0]]],{'0-1':1,'1-2':2});
+function mx(){const i=clamp(S.sel.mx,0,FIX.length-1),f=FIX[i],k='mx:'+i;
+ const side=`<div class="card"><h3>What to look for</h3><ul style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Wrong valence electron count</li><li>Missing lone pairs</li><li>Too many bonds</li><li>Incorrect ion charges</li><li>Missing brackets</li><li>Incorrect ion ratio</li></ul>${S.ws[k]&&S.ws[k].done?`<p class="note ok">The original error: <b>${f.err}</b>.</p>`:''}</div>
+  <div class="card"><h3>Going further: resonance (ozone, O₃)</h3><p class="small">Sometimes more than one correct Lewis structure can be drawn. Ozone's double bond can be drawn on either side; the real molecule is a blend of both.</p><div class="row">${svgOf(O3(true),56,{label:'Ozone resonance structure 1'})}<span class="eq">⟷</span>${svgOf(O3(false),56,{label:'Ozone resonance structure 2'})}</div><p class="small muted">(Ozone's atoms carry formal charges, a topic beyond this lab.)</p></div>`;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Optional extension · 5 min</p><h2>Find and fix the Lewis diagram!</h2><p>Each diagram below has a mistake. Find it, fix it with the drawing tools, and check.</p></div></div>
+ <div class="tchips" role="group" aria-label="Diagrams to fix">${FIX.map((x,j)=>`<button data-fx="${j}" aria-current="${j===i}" class="${S.ws['mx:'+j]&&S.ws['mx:'+j].done?'ok':''}">${TK(x.t).short}${S.ws['mx:'+j]&&S.ws['mx:'+j].done?' ✓':''}</button>`).join('')}</div>
+ <div class="wide"><div class="card"><h3>Fix: ${TK(f.t).short}</h3>${W(k,f.t,{pre:f.pre})}</div><div class="stack">${side}</div></div></section>`}
+function mxw(){const i=clamp(S.sel.mx,0,FIX.length-1),f=FIX[i];WW('mx:'+i,f.t,{pre:f.pre},()=>show('mx',true));$$('[data-fx]').forEach(b=>b.onclick=()=>{S.sel.mx=+b.dataset.fx;save();show('mx')})}
+const mxDone=()=>FIX.every((f,j)=>S.ws['mx:'+j]&&S.ws['mx:'+j].done);
+
+/* ---------- chrome ---------- */
+const MODS=[['m1','Atoms','6'],['m2','Ions','6'],['m3','Ionic diagrams','9'],['m4','Covalent structures','10'],['m5','Ionic vs covalent','7'],['m6','Mastery assessment','7'],['mx','Find & fix','+5 optional']];
+const DONE={m1:()=>modDone('m1'),m2:()=>modDone('m2'),m3:()=>modDone('m3'),m4:()=>modDone('m4'),m5:m5Done,m6:()=>!!(S.m6.sub&&S.m6.res),mx:mxDone};
+const VIEWS={m1:[m1,m1w],m2:[m2,m2w],m3:[m3,m3w],m4:[m4,m4w],m5:[m5,m5w],m6:[m6,m6w],mx:[mx,mxw]};
+const visMods=()=>MODS.filter(m=>m[0]!=='mx'||S.mode===45);
+function refresh(){const vm=visMods();$('#rail').innerHTML=vm.map(([k,t,m],i)=>`<button data-go="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${k==='mx'?'Extension':'Module '+(i+1)} · ${m} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
+ const core=vm.filter(m=>m[0]!=='mx'),d=core.filter(([k])=>DONE[k]()).length,all=['m1','m2','m3','m4','m5'].flatMap(v=>TL[v]().map(t=>[v,t])),dd=all.filter(([v,t])=>tDone(v,t)).length;
+ $('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${core.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/core.length*100}%"></i></div><span class="lbl">${d} of ${core.length} modules · ${dd}/${all.length} practice diagrams correct · ${['','Beginning','Developing','Approaching','Proficient'][S.level]} · ${S.mode}-min plan${S.m6.res?` · mastery ${S.m6.res.reduce((s,r)=>s+r.pts,0)}%`:''}</span>`}
+function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';try{speechSynthesis.cancel()}catch(e){}const y=scrollY,ae=document.activeElement,fk=ae&&ae.getAttribute&&ae.getAttribute('data-key');S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(keep)scrollTo(0,y);if(fk){const el=document.querySelector(`#views [data-key="${CSS.escape(fk)}"]`);if(el)el.focus()}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
+ const h=e.target.closest('[data-hint]');if(h){const p=$('#h-'+h.dataset.hint);if(p){p.hidden=!p.hidden;h.setAttribute('aria-expanded',String(!p.hidden));h.textContent=p.hidden?'Show hint':'Hide hint'}return}
+ const tm=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(tm){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=GDEF[tm.dataset.term]||'';document.body.appendChild(d);const b=tm.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.tip').forEach(x=>x.remove())});
+$('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.value;save();show(S.view)};
+$('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view,true)};
+$('#glossBtn').onclick=()=>toggleGloss($('#gloss').hidden);
+if(!('speechSynthesis' in window))$('#readBtn').hidden=true;
+$('#readBtn').onclick=()=>{try{speechSynthesis.cancel();const t=$('#views .shead .t');if(t)speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent.replace(/\s+/g,' ')))}catch(e){}};
+const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
+$('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion()};
+const hostTheme=document.documentElement.getAttribute('data-theme');
+const THEMES=['auto','light','dark'],TNAME={auto:'Auto',light:'Light',dark:'Dark'};
+let themePref='auto';try{const tp=localStorage.getItem('theme-pref');if(THEMES.includes(tp))themePref=tp}catch(e){}
+const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if(hostTheme!==null)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',themePref);
+  const nx=THEMES[(THEMES.indexOf(themePref)+1)%3],b=$('#themeBtn');b.textContent='Theme: '+TNAME[themePref];
+  b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
+$('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme()};
+applyTheme();applyMotion();show(location.hash.slice(1)||S.view);
+})();
+</script>
+
+</body>
+</html>
