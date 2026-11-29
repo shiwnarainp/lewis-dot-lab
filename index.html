@@ -249,6 +249,34 @@ svg.big .atm:focus .fr{stroke:#4338ca}
 .wrapbtns{gap:6px}
 .steps4 span[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:700}
 @media print{.tools,.rail,.progress,.goals,.wrapbtns,.mbank,.selbox,.qchips,header .sub{display:none!important}body{background:#fff;color:#000}}
+#printReport{display:none}
+.prpanel{margin-top:14px;border:1px solid var(--accent);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+@media print{
+ body.printing>*{display:none!important}
+ body.printing>#printReport{display:block!important}
+ body.printing{background:#fff!important;padding:0!important;font-size:10.5pt}
+ #printReport{color:#111}
+ #printReport button,#printReport input[type=range],#printReport [data-hint]{display:none!important}
+ #printReport button.term{display:inline!important;color:inherit;text-decoration:none;padding:0;border:0;background:none}
+ #printReport .chips button[aria-pressed="true"],#printReport .tchips button[aria-current="true"]{display:inline-flex!important;border:1px solid #333!important;box-shadow:none!important}
+ #printReport .pr-mod{break-before:page}
+ #printReport .card,#printReport .stage{background:#fff!important;border:1px solid #bbb!important;box-shadow:none!important}
+ #printReport .fq,#printReport fieldset,#printReport .ro,#printReport svg,#printReport .pr-fig,#printReport table,#printReport .note{break-inside:avoid}
+ #printReport .wide,#printReport .grid2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
+ #printReport svg.big{max-height:300px}
+ #printReport textarea{border:1px solid #888;min-height:0;height:auto;white-space:pre-wrap}
+ #printReport .pr-cover h1{font-size:22pt;margin:4px 0 10px}
+ #printReport .pr-tag{font-family:var(--mono);font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-bottom:6px}
+ #printReport table.pr-info,#printReport table.pr-status{width:100%;border-collapse:collapse;margin:8px 0}
+ #printReport table.pr-info th,#printReport table.pr-info td,#printReport table.pr-status th,#printReport table.pr-status td{border:1px solid #999;padding:5px 8px;text-align:left}
+ #printReport table.pr-info td{min-width:140px}
+ #printReport .pr-rep{white-space:pre-wrap;font-family:var(--mono);font-size:9pt;border:1px solid #999;padding:8px;border-radius:6px}
+ #printReport .pr-sign{margin-top:24px}
+ #printReport .pr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #printReport .pr-fig{margin:0;border:1px solid #bbb;border-radius:6px;padding:6px;display:grid;gap:4px;justify-items:center}
+ #printReport .pr-fig svg{max-width:100%;max-height:150px}
+ @page{margin:12mm}
+}
 </style>
 
 
@@ -258,6 +286,7 @@ svg.big .atm:focus .fr{stroke:#4338ca}
   <div class="tools">
     <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + extension)</option></select>
     <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="printBtn" aria-expanded="false">Print lab report</button>
     <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
     <button class="btn ghost sm" id="readBtn">Read aloud</button>
     <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
@@ -270,6 +299,7 @@ svg.big .atm:focus .fr{stroke:#4338ca}
     <p><b>Today I will</b> draw Lewis electron-dot diagrams to represent ionic and covalent bonding. <b>So I can</b> show how atoms transfer or share valence electrons to form ions and chemical bonds.</p>
     <div><b>I am successful when I can:</b><ol><li>Determine the number of valence electrons in a main-group atom.</li><li>Draw Lewis electron-dot diagrams for individual atoms.</li><li>Correctly position valence electrons around an element symbol.</li><li>Show electron transfer between atoms in an introductory ionic bonding model.</li><li>Draw Lewis diagrams of monatomic cations and anions with the correct charges.</li><li>Determine the lowest whole-number ratio of ions in ionic compounds.</li><li>Draw covalent Lewis structures showing shared electron pairs.</li><li>Distinguish bonding pairs from lone pairs.</li><li>Represent single, double, and triple covalent bonds.</li><li>Draw accurate Lewis structures for simple molecules independently.</li><li>Explain the differences between ionic and covalent Lewis diagrams.</li></ol></div>
     <p class="small muted">NYSSLS HS-PS1-1, HS-PS1-2 · Practices: developing and using models, constructing explanations.</p></div></details>
+  <div class="prpanel" id="prPanel" hidden></div>
   <div class="glosspanel" id="gloss" hidden></div>
   <nav class="rail" id="rail" aria-label="Modules"></nav>
   <div class="progress" id="progress"></div>
@@ -726,6 +756,51 @@ const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if
   b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
 $('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme()};
 applyTheme();applyMotion();show(location.hash.slice(1)||S.view);
+
+/* Lewis Dot Lab: print every drawn diagram instead of the interactive workspaces */
+function printBody(){const fig=(tk,w,extra)=>`<figure class="pr-fig"><figcaption><b>${TK(tk).short}</b> ${extra}</figcaption>${w&&w.D&&w.D.atoms.length?svgOf(w.D,64,{bstyle:w.bstyle||'lines',label:'Student diagram: '+TK(tk).short}):'<p class="small">(not drawn)</p>'}</figure>`;
+ const G=[['m1','Module 1: Lewis dots for atoms'],['m2','Module 2: Ions'],['m3','Module 3: Ionic diagrams'],['m4','Module 4: Covalent structures'],['m5','Module 5: Ionic vs. covalent']];
+ let h='';G.forEach(([v,t])=>{const items=TL[v]().map(tk=>[tk,S.ws[wkey(v,tk)]]);const drawn=items.filter(([tk,w])=>w&&w.D&&w.D.atoms.length&&(w.hist.length||w.done));
+  h+=`<section class="pr-mod"><h2>${t}</h2><p class="small">${items.filter(([tk])=>tDone(v,tk)).length} of ${items.length} diagrams checked correct.</p>${drawn.length?`<div class="pr-grid">${drawn.map(([tk,w])=>fig(tk,w,w.done?'✓ correct':'✗ not yet correct')).join('')}</div>`:'<p>No diagrams drawn in this module.</p>'}
+  ${v==='m2'&&S.m2note?`<p><b>Why does Cl⁻ have 8 dots?</b> ${esc(S.m2note)}</p>`:''}${v==='m5'&&S.m5.refl?`<p><b>Reflection: how are ionic and covalent diagrams different?</b> ${esc(S.m5.refl)}</p>`:''}</section>`});
+ const res=S.m6.res;h+=`<section class="pr-mod"><h2>Module 6: Mastery assessment</h2>${res?`<p><b>Score:</b> ${res.reduce((s,r)=>s+r.pts,0)}/100</p>`:'<p>Not submitted yet.</p>'}<div class="pr-grid">${AQ.map((tk,i)=>fig(tk,S.ws[aKey(i)],res?`${res[i].pts}/10 ${res[i].ok?'✓':'✗'}`:'')).join('')}</div></section>`;
+ return h}
+
+/* ---------- printable lab report (shared) ---------- */
+const PRK='chem-student-info';
+function prInfo(){try{return JSON.parse(localStorage.getItem(PRK)||'{}')||{}}catch(e){return {}}}
+function prStore(o){try{localStorage.setItem(PRK,JSON.stringify(o))}catch(e){}}
+function prOpen(){const p=document.getElementById('prPanel'),i=prInfo();p.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Print lab report</h3><button class="btn ghost sm" id="prClose">Cancel</button></div>
+ <p class="small">Fill in your information, then choose <b>Print</b>. To submit online, pick <b>Save as PDF</b> as the printer, then upload the file.</p>
+ <div class="fields"><label class="fld">Name<input id="prName" autocomplete="name" value="${esc(i.name||S.name||'')}"></label><label class="fld">Class / period<input id="prPeriod" value="${esc(i.period||'')}"></label><label class="fld">Teacher<input id="prTeacher" value="${esc(i.teacher||'')}"></label></div>
+ <label class="small"><input type="checkbox" id="prAll" ${i.all===false?'':'checked'}> Include every module page (uncheck for a one-page summary)</label>
+ <div class="row"><button class="btn" id="prGo">🖨 Print / Save as PDF</button><span class="small fb no" id="prMsg"></span></div>`;
+ p.hidden=false;document.getElementById('printBtn').setAttribute('aria-expanded','true');document.getElementById('prName').focus();
+ document.getElementById('prClose').onclick=prCloseP;document.getElementById('prGo').onclick=prGo}
+function prCloseP(){const p=document.getElementById('prPanel');p.hidden=true;document.getElementById('printBtn').setAttribute('aria-expanded','false')}
+function prBuild(o){const snap=JSON.stringify(S),vis=visMods(),L=['','Beginning','Developing','Approaching','Proficient'][S.level]||'';
+ const rows=vis.map(([k,t],i)=>`<tr><td>${k==='mx'?'Extension':'Module '+(i+1)}</td><td>${t}</td><td>${DONE[k]()?'✓ Complete':'Not yet'}</td></tr>`).join('');
+ const done=vis.filter(([k])=>k!=='mx'&&DONE[k]()).length,core=vis.filter(([k])=>k!=='mx').length;
+ let rep='';try{if(S.m6&&S.m6.sub&&typeof report==='function')rep=report()}catch(e){}
+ let body='';if(o.all){if(typeof printBody==='function'){try{body=printBody()}catch(e){body='<p>(Could not print the diagrams.)</p>'}}
+  else vis.forEach(([k,t],i)=>{try{body+=`<section class="pr-mod"><p class="pr-tag">${esc(document.title)} · ${k==='mx'?'Extension':'Module '+(i+1)}: ${esc(t)} · ${esc(o.name||'')}</p>${VIEWS[k][0]()}</section>`}catch(e){body+=`<section class="pr-mod"><p>(Could not print ${esc(t)}.)</p></section>`}})}
+ S=JSON.parse(snap);
+ const d=new Date(),date=d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<div class="pr-cover"><p class="pr-tag">Regents Chemistry</p><h1>${esc(document.title)}: Lab Report</h1>
+ <table class="pr-info"><tr><th>Name</th><td>${esc(o.name)||'&nbsp;'}</td><th>Class / period</th><td>${esc(o.period)||'&nbsp;'}</td></tr><tr><th>Date</th><td>${date}</td><th>Teacher</th><td>${esc(o.teacher)||'&nbsp;'}</td></tr></table>
+ <p><b>Modules complete:</b> ${done} of ${core} · Level: ${L} · ${S.mode===30?'30-minute':'full-length'} plan</p>
+ <table class="pr-status"><thead><tr><th>#</th><th>Module</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+ <h2>Assessment results</h2>${rep?`<pre class="pr-rep">${esc(rep)}</pre>`:'<p>The final assessment has not been submitted yet.</p>'}
+ <p class="pr-sign">Student signature: ______________________________</p></div>${body}`}
+function prGo(){const name=document.getElementById('prName').value.trim(),period=document.getElementById('prPeriod').value.trim(),teacher=document.getElementById('prTeacher').value.trim(),all=document.getElementById('prAll').checked;
+ if(!name){document.getElementById('prMsg').textContent='Please enter your name first.';document.getElementById('prName').focus();return}
+ prStore({name,period,teacher,all});S.name=name;save();
+ let out=document.getElementById('printReport');if(!out){out=document.createElement('div');out.id='printReport';document.body.appendChild(out)}
+ out.innerHTML=prBuild({name,period,teacher,all});show(S.view,true);
+ const root=document.documentElement,prevTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','light');document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');if(prevTheme===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prevTheme);window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);prCloseP();setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{if(!window.matchMedia||!matchMedia('print').matches)done()},500)},60)}
+document.getElementById('printBtn').onclick=()=>{const p=document.getElementById('prPanel');if(p.hidden)prOpen();else prCloseP()};
 })();
 </script>
 
