@@ -1,6 +1,6 @@
-# Lewis Dot Lab: Draw, Share, and Transfer Electrons
+# Lewis Dot Lesson: Draw, Share, and Transfer Electrons
 
-An interactive 30–45 minute drawing lab for 10th-grade New York State Regents Chemistry (NYSSLS HS-PS1-1, HS-PS1-2). Students draw every Lewis diagram themselves on a light canvas. They place each dot, move electrons from one atom to another, add brackets and charges, and create shared pairs. Each diagram can be checked, and the feedback explains what is wrong. It is the companion to the Ionic Bonding Lab and the Covalent Bonding Lab.
+An interactive 30–45 minute drawing lab for 10th-grade New York State Regents Chemistry (NYSSLS HS-PS1-1, HS-PS1-2). Students draw every Lewis diagram themselves on a light canvas. They place each dot, move electrons from one atom to another, add brackets and charges, and create shared pairs. Each diagram can be checked, and the feedback explains what is wrong. It is the companion to the Ionic Bonding Lesson and the Covalent Bonding Lesson.
 
 **Format:** one self-contained `index.html`, no install or sign-in. It works on Chromebooks and phones.
 

@@ -6,13 +6,13 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Lewis Dot Lab</title>
+<title>Lewis Dot Lesson</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
 <style>
-/* Lewis Dot Lab: module rail on top; drawing workspace on a light canvas with black dots; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
+/* Lewis Dot Lesson: module rail on top; drawing workspace on a light canvas with black dots; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
 :root{
   color-scheme:dark;
   --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
@@ -281,7 +281,7 @@ svg.big .atm:focus .fr{stroke:#4338ca}
 
 
 <header class="top"><div class="wrap">
-  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Lewis Dot Lab</h1>
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Lewis Dot Lesson</h1>
     <p class="sub">Draw, share, and transfer electrons.</p></div>
   <div class="tools">
     <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + extension)</option></select>
@@ -701,7 +701,7 @@ function m6(){const st=S.m6,i=clamp(S.sel.m6,0,9),t=AQ[i],res=st.res,sub=st.sub,
  ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</div></div></section>`}
 const mastery=p=>p>=90?'Mastery':p>=70?'Proficient':p>=50?'Approaching':'Developing';
 function report(){const st=S.m6,res=st.res||[],tot=res.reduce((s,r)=>s+r.pts,0),L=['','Beginning','Developing','Approaching','Proficient'][S.level];
- return `Lewis Dot Lab: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery assessment: ${tot}/100 (${tot}%) · ${mastery(tot)}${st.first!=null?` · first try ${st.first}%`:''}\n${AQ.map((t,i)=>`${i+1}. ${TK(t).short}: ${res[i]?res[i].pts:0}/10`).join('\n')}`}
+ return `Lewis Dot Lesson: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery assessment: ${tot}/100 (${tot}%) · ${mastery(tot)}${st.first!=null?` · first try ${st.first}%`:''}\n${AQ.map((t,i)=>`${i+1}. ${TK(t).short}: ${res[i]?res[i].pts:0}/10`).join('\n')}`}
 function m6w(){const st=S.m6,i=clamp(S.sel.m6,0,9),t=AQ[i];if(!(st.res&&st.res[i]&&st.res[i].ok&&!st.sub))WW(aKey(i),t,{assess:true,showRef:st.sub},()=>show('m6',true));
  $$('[data-q]').forEach(b=>b.onclick=()=>{S.sel.m6=+b.dataset.q;save();show('m6')});$('#qPrev').onclick=()=>{S.sel.m6=i-1;save();show('m6')};$('#qNext').onclick=()=>{S.sel.m6=i+1;save();show('m6')};
  const sb=$('#aSubmit');if(sb)sb.onclick=()=>{const empty=AQ.map((q,j)=>{const w=S.ws[aKey(j)];return !w||(!w.D.atoms.length||(q.t!=='cov'&&w.hist.length===0))?j+1:null}).filter(Boolean);
@@ -757,7 +757,7 @@ const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if
 $('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme()};
 applyTheme();applyMotion();show(location.hash.slice(1)||S.view);
 
-/* Lewis Dot Lab: print every drawn diagram instead of the interactive workspaces */
+/* Lewis Dot Lesson: print every drawn diagram instead of the interactive workspaces */
 function printBody(){const fig=(tk,w,extra)=>`<figure class="pr-fig"><figcaption><b>${TK(tk).short}</b> ${extra}</figcaption>${w&&w.D&&w.D.atoms.length?svgOf(w.D,64,{bstyle:w.bstyle||'lines',label:'Student diagram: '+TK(tk).short}):'<p class="small">(not drawn)</p>'}</figure>`;
  const G=[['m1','Module 1: Lewis dots for atoms'],['m2','Module 2: Ions'],['m3','Module 3: Ionic diagrams'],['m4','Module 4: Covalent structures'],['m5','Module 5: Ionic vs. covalent']];
  let h='';G.forEach(([v,t])=>{const items=TL[v]().map(tk=>[tk,S.ws[wkey(v,tk)]]);const drawn=items.filter(([tk,w])=>w&&w.D&&w.D.atoms.length&&(w.hist.length||w.done));
