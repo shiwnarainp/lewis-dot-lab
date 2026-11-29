@@ -47,6 +47,6 @@ Dots are black on the light canvas, and electrons never change color. Protons ar
 
 ## Printing a completed lab
 
-The **Print lab report** button (top of the page) asks for the student name, class/period, and teacher, then prints a report: a cover page (module checklist, assessment score, signature line) followed by every module with the student’s answers. Choose **Save as PDF** as the printer to submit it online (e.g., Google Classroom). A summary-only option prints just the cover page.
+The **PRINT** button (top of the page) asks for the student name, class/period, and teacher, then prints a report: a cover page (module checklist, assessment score, signature line) followed by every module with the student’s answers. Choose **Save as PDF** as the printer to submit it online (e.g., Google Classroom). A summary-only option prints just the cover page.
 
 To publish for students: Settings → Pages → Deploy from a branch → main / (root).
